@@ -16,10 +16,6 @@
 if ( ! \defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
-// Deny direct access.
-if ( ! \defined('WP_UNINSTALL_PLUGIN')) {
-    die;
-}
 
 // Delete the plugin options
 delete_option('mlockdown_status');

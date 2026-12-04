@@ -15,49 +15,25 @@
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  */
 
-if ( ! \defined( 'ABSPATH' ) ) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
-// deny direct access.
-if ( ! \defined('ABSPATH')) {
-    exit;
-}
+use MembershipLock\Admin\SettingsPage;
+use MembershipLock\BasicAuth;
+use MembershipLock\LockItdown;
 
-// plugin directory.
-\define('SWMLD_VERSION', '2.5.1');
+define('SWMLD_VERSION', '2.5.1');
+define('SWMLD_DIR', dirname(__FILE__));
+define('SWMLD_URL', plugins_url('/', __FILE__));
 
-// plugin directory.
-\define('SWMLD_DIR', \dirname(__FILE__));
-
-// plugin url.
-\define('SWMLD_URL', plugins_url('/', __FILE__));
-
-/**
- * Load composer.
- */
 require_once plugin_dir_path(__FILE__) . 'vendor/autoload.php';
 
-// -----------------------------------------------------------------------------
+register_activation_hook(__FILE__, [LockItdown::class, 'activate']);
 
-// Activate.
-register_activation_hook(
-    __FILE__,
-    function (): void {
-        update_option('mlockdown_status', 0);
-        update_option('mlock_basic_auth', 0);
-    }
-);
+LockItdown::setup()->lock();
+BasicAuth::init();
 
-// ------------------------------------------------------------------------------
-
-// setup the lock.
-MembershipLock\LockItdown::setup()->lock();
-
-// enable basic auth.
-MembershipLock\BasicAuth::init();
-
-// Load Admin Pages.
 if (is_admin()) {
-    MembershipLock\Admin\MembershipAdmin::init();
+    SettingsPage::init();
 }

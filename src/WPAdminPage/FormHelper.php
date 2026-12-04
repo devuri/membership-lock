@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Membership Lock plugin.
  *
@@ -18,7 +20,6 @@ namespace MembershipLock\WPAdminPage;
 if ( ! \defined('ABSPATH')) {
     exit;
 }
-
 
 final class FormHelper
 {
@@ -49,9 +50,9 @@ final class FormHelper
      */
     public function user_feedback($message = 'Options updated', $class = 'success')
     {
-        $user_message  = '<div style="font-size: small; text-transform: capitalize;" id="user-feedback" class="notice notice-' . $class . ' is-dismissible">';
+        $user_message  = '<div style="font-size: small; text-transform: capitalize;" id="user-feedback" class="notice notice-' . esc_attr($class) . ' is-dismissible">';
         $user_message .= '<p>';
-        $user_message .= __($message);
+        $user_message .= esc_html(__($message));
         $user_message .= '</p>';
         $user_message .= '</div>';
 
@@ -59,12 +60,12 @@ final class FormHelper
     }
 
     /**
-     * [thickbox_link description].
+     * Build a link to an existing ThickBox inline dialog.
      *
      * @param mixed $linktext
      * @param mixed $id
      *
-     * @return [type] [description]
+     * @return string
      */
     public function thickboxlink($linktext = 'click here', $id = '')
     {
@@ -82,7 +83,7 @@ final class FormHelper
      *
      * @param bool $required
      *
-     * @return
+     * @return string
      */
     public function is_required($required = false)
     {
@@ -103,27 +104,27 @@ final class FormHelper
      * @param string $type      the field type
      * @param mixed  $val
      *
-     * @return
+     * @return string
      */
     public function input($fieldname = 'name', $val = '...', $required = false, $type = 'text')
     {
-        $fieldname = strtolower($fieldname);
+        $fieldname = strtolower((string) $fieldname);
         // set reuired
         $require = $this->is_required($required);
 
         // lets build out the input
         $input  = '<!-- input field ' . $fieldname . '_input -->';
-        $input .= '<tr class="input-' . str_replace(" ", "-", $fieldname) . '">';
+        $input .= '<tr class="input-' . str_replace(" ", "-", (string) $fieldname) . '">';
         $input .= '<th>';
-        $input .= '<label for="' . str_replace(" ", "_", $fieldname) . '">';
-        $input .= ucwords(str_replace("_", " ", $fieldname));
+        $input .= '<label for="' . str_replace(" ", "_", (string) $fieldname) . '">';
+        $input .= ucwords(str_replace("_", " ", (string) $fieldname));
         $input .= $require;
         $input .= '</label>';
         $input .= '</th>';
         $input .= '<td>';
-        $input .= '<input type="' . $type . '" name="' . str_replace(" ", "_", $fieldname) . '" id="' . str_replace(" ", "_", $fieldname) . '" aria-describedby="' . str_replace(" ", "-", $fieldname) . '-description" value="' . $val . '" class="uk-input">';
-        $input .= '<p class="description" id="' . str_replace(" ", "-", $fieldname) . '-description">';
-        $input .= strtolower(str_replace("_", " ", $fieldname));
+        $input .= '<input type="' . $type . '" name="' . str_replace(" ", "_", (string) $fieldname) . '" id="' . str_replace(" ", "_", (string) $fieldname) . '" aria-describedby="' . str_replace(" ", "-", (string) $fieldname) . '-description" value="' . $val . '" class="uk-input">';
+        $input .= '<p class="description" id="' . str_replace(" ", "-", (string) $fieldname) . '-description">';
+        $input .= strtolower(str_replace("_", " ", (string) $fieldname));
         $input .= '<strong>.</strong>';
         $input .= '</p>';
         $input .= '</td>';
@@ -139,11 +140,11 @@ final class FormHelper
      * @param string $fieldname the name of the field
      * @param mixed  $val
      *
-     * @return
+     * @return string
      */
     public function input_hidden($fieldname = 'name', $val = '...')
     {
-        $fieldname = strtolower($fieldname);
+        $fieldname = strtolower((string) $fieldname);
 
         // lets build out the input
         $input_hidden  = '<!-- input field ' . $fieldname . '_input -->';
@@ -151,7 +152,7 @@ final class FormHelper
         $input_hidden .= '<th>';
         $input_hidden .= '</th>';
         $input_hidden .= '<td>';
-        $input_hidden .= '<input type="hidden" name="' . str_replace(" ", "_", $fieldname) . '" id="' . str_replace(" ", "_", $fieldname) . '" aria-describedby="' . str_replace(" ", "-", $fieldname) . '-description" value="' . $val . '" class="uk-input">';
+        $input_hidden .= '<input type="hidden" name="' . str_replace(" ", "_", (string) $fieldname) . '" id="' . str_replace(" ", "_", (string) $fieldname) . '" aria-describedby="' . str_replace(" ", "-", (string) $fieldname) . '-description" value="' . $val . '" class="uk-input">';
         $input_hidden .= '</td>';
         $input_hidden .= '</tr>';
         $input_hidden .= '<!-- input field ' . $fieldname . '_input -->';
@@ -159,22 +160,32 @@ final class FormHelper
         return $input_hidden;
     }
 
+    /**
+     * Build the existing media-upload button markup.
+     *
+     * @param string $fieldname Field label and identifier.
+     * @param mixed  $val       Button value.
+     * @param bool   $required  Legacy parameter retained for compatibility.
+     * @param string $type      Input type.
+     *
+     * @return string
+     */
     public function upload($fieldname = 'upload_image_button', $val = 'Upload Image', $required = false, $type = 'button')
     {
-        $fieldname = strtolower($fieldname);
+        $fieldname = strtolower((string) $fieldname);
         $upload_button  = '<tr class="input">';
         $upload_button .= '<th>';
-        $upload_button .= '<label for="' . str_replace(" ", "_", $fieldname) . '">';
-        $upload_button .= ucwords(str_replace("_", " ", $fieldname));
+        $upload_button .= '<label for="' . str_replace(" ", "_", (string) $fieldname) . '">';
+        $upload_button .= ucwords(str_replace("_", " ", (string) $fieldname));
         $upload_button .= '</label>';
         $upload_button .= '</th>';
         $upload_button .= '<td>';
         $upload_button .= '<!-- upload field ' . $fieldname . '_input -->';
-        $upload_button .= '<input id="' . str_replace(" ", "_", $fieldname) . '"';
+        $upload_button .= '<input id="' . str_replace(" ", "_", (string) $fieldname) . '"';
         $upload_button .= 'type="' . $type . '" class="button"';
         $upload_button .= 'value="' . $val . '" />';
-        $upload_button .= '<p class="description" id="' . str_replace(" ", "-", $fieldname) . '-description">';
-        $upload_button .= strtolower(str_replace("_", " ", $fieldname));
+        $upload_button .= '<p class="description" id="' . str_replace(" ", "-", (string) $fieldname) . '-description">';
+        $upload_button .= strtolower(str_replace("_", " ", (string) $fieldname));
         $upload_button .= '<strong>.</strong>';
         $upload_button .= '</p>';
         $upload_button .= '</td>';
@@ -187,11 +198,11 @@ final class FormHelper
     /**
      * page_list building our own $pages array.
      *
-     * @param array $arg [description]
+     * @param array<string, mixed> $arg Legacy argument, retained for compatibility.
      *
      * @see https://developer.wordpress.org/reference/functions/get_pages/
      *
-     * @return array
+     * @return array<int, string> Page IDs and titles.
      */
     public function page_list($arg = [])
     {
@@ -212,31 +223,30 @@ final class FormHelper
     /**
      * select field.
      *
-     * @param array $options   [description]
-     * @param mixed $fieldname
-     * @param mixed $js
-     * @param mixed $required
+     * @param array<int|string, string> $options   Option values and labels.
+     * @param mixed                     $fieldname
+     * @param mixed                     $js
+     * @param mixed                     $required
      *
-     * @return [type]          [description]
+     * @return string
      */
     public function select($options = [], $fieldname = 'name', $js = 'do_some_js_action', $required = false)
     {
         // set reuired
         $require = $this->is_required($required);
         $js_function = $js;
-        $defualt_select = '<option selected="selected">Select an option</option>';
 
         // lets build out the select field
         $select  = '';
         $select .= '<tr class="input">';
         $select .= '<th>';
-        $select .= '<label for="' . str_replace(" ", "_", $fieldname) . '">';
-        $select .= ucwords(str_replace("_", " ", $fieldname));
+        $select .= '<label for="' . str_replace(" ", "_", (string) $fieldname) . '">';
+        $select .= ucwords(str_replace("_", " ", (string) $fieldname));
         $select .= $require;
         $select .= '</label>';
         $select .= '</th>';
         $select .= '<td>';
-        $select .= '<select onchange="' . $js_function . '()" name="' . strtolower(str_replace(" ", "_", $fieldname)) . '" id="' . strtolower(str_replace(" ", "_", $fieldname)) . '" class="uk-select">';
+        $select .= '<select onchange="' . $js_function . '()" name="' . strtolower(str_replace(" ", "_", (string) $fieldname)) . '" id="' . strtolower(str_replace(" ", "_", (string) $fieldname)) . '" class="uk-select">';
         /**
          * Options list Output.
          *
@@ -244,12 +254,12 @@ final class FormHelper
          */
         if (\is_array($options)) {
             foreach ($options as $optkey => $optvalue) {
-                $select .= '<option value="' . $optkey . '">' . ucfirst($optvalue) . '</option>';
+                $select .= '<option value="' . $optkey . '">' . ucfirst((string) $optvalue) . '</option>';
             }
         }
         $select .= '</select>';
-        $select .= '<p class="description" id="' . str_replace(" ", "-", $fieldname) . '-description">';
-        $select .= strtolower(str_replace("_", " ", $fieldname));
+        $select .= '<p class="description" id="' . str_replace(" ", "-", (string) $fieldname) . '-description">';
+        $select .= strtolower(str_replace("_", " ", (string) $fieldname));
         $select .= '<strong>.</strong>';
         $select .= '</p>';
         $select .= '</td>';
@@ -265,11 +275,11 @@ final class FormHelper
      * @param string $fieldname field name
      * @param bool   $required  set the filed to required
      *
-     * @return
+     * @return string
      */
     public function textarea($fieldname = 'name', $required = false)
     {
-        $fieldname = strtolower($fieldname);
+        $fieldname = strtolower((string) $fieldname);
         // set reuired
         $require = $this->is_required($required);
 
@@ -277,16 +287,16 @@ final class FormHelper
         $textarea  = '<!-- ' . $fieldname . '_textarea -->';
         $textarea .= '<tr class="textarea">';
         $textarea .= '<th>';
-        $textarea .= '<label for="' . str_replace(" ", "_", $fieldname) . '">';
-        $textarea .= ucwords(str_replace("_", " ", $fieldname));
+        $textarea .= '<label for="' . str_replace(" ", "_", (string) $fieldname) . '">';
+        $textarea .= ucwords(str_replace("_", " ", (string) $fieldname));
         $textarea .= $require;
         $textarea .= '</label>';
         $textarea .= '</th>';
         $textarea .= '<td>';
-        $textarea .= '<textarea class="uk-textarea" name="' . str_replace(" ", "_", $fieldname) . '_textarea" rows="8" cols="50">';
+        $textarea .= '<textarea class="uk-textarea" name="' . str_replace(" ", "_", (string) $fieldname) . '_textarea" rows="8" cols="50">';
         $textarea .= '</textarea>';
-        $textarea .= '<p class="description" id="' . str_replace(" ", "-", $fieldname) . '-description">';
-        $textarea .= strtolower(str_replace("_", " ", $fieldname));
+        $textarea .= '<p class="description" id="' . str_replace(" ", "-", (string) $fieldname) . '-description">';
+        $textarea .= strtolower(str_replace("_", " ", (string) $fieldname));
         $textarea .= '<strong>.</strong>';
         $textarea .= '</p>';
         $textarea .= '</td>';
@@ -302,7 +312,7 @@ final class FormHelper
      * @param string $fieldname field name
      * @param array  $args      define custom arguments
      *
-     * @return
+     * @return string
      *
      * @see https://developer.wordpress.org/reference/functions/wp_dropdown_categories/
      */
@@ -321,7 +331,7 @@ final class FormHelper
             'echo'               => 0,
             'selected'           => 0,
             'hierarchical'       => 0,
-            'name'               => strtolower(str_replace(" ", "_", $fieldname)) . 'set_category',
+            'name'               => strtolower(str_replace(" ", "_", (string) $fieldname)) . 'set_category',
             'id'                 => '',
             'class'              => 'uk-select',
             'depth'              => 0,
@@ -349,10 +359,11 @@ final class FormHelper
      * @param string $tag     decide to open or close table
      * @param string $tbclass ad css class
      *
-     * @return
+     * @return null|string
      */
     public function table($tag = 'close', $tbclass = '')
     {
+        $table = null;
         if ('open' === $tag) {
             // lets open tags for the table
             $table  = '<table class="form-table ' . $tbclass . '" role="presentation">';
@@ -367,15 +378,14 @@ final class FormHelper
     }
 
     /**
-     * [submit_button description].
+     * Build a WordPress submit button.
      *
-     * @param string $text             The text of the button. Default 'Save Changes'.
-     * @param string $type             The type and CSS class(es) of the button. Core values include 'primary', 'small', and 'large'.
-     * @param string $name             name of the submit button
-     * @param bool   $wrap             True if the output button should be wrapped in a paragraph tag, false otherwise.
-     * @param string $other_attributes [description]
+     * @param string $text The text of the button. Default 'Save Changes'.
+     * @param string $type The type and CSS class(es) of the button. Core values include 'primary', 'small', and 'large'.
+     * @param string $name name of the submit button
+     * @param bool   $wrap True if the output button should be wrapped in a paragraph tag, false otherwise.
      *
-     * @return [type]                    [description]
+     * @return string
      *
      * @see https://developer.wordpress.org/reference/functions/get_submit_button/
      */
@@ -389,53 +399,52 @@ final class FormHelper
      *
      * Get the input field $_POST data
      *
-     * @param string $input_field input name
+     * @param null|string $input_field Input name.
      *
-     * @return string
+     * @return null|string Sanitized text or null when missing.
      */
     public function input_val($input_field = null)
     {
-        $input = sanitize_text_field($_POST[$input_field]);
-        if (isset($input)) {
-            return $input;
+        if ( ! isset($_POST[$input_field]) || ! \is_string($_POST[$input_field])) {
+            return null;
         }
+
+        return sanitize_text_field(wp_unslash($_POST[$input_field]));
     }
 
     /**
      * nonce field.
      *
-     * @param string $fieldname nonce field name
-     * @param mixed  $wpnonce
+     * @param string     $wpnonce Nonce field name.
+     * @param int|string $action  Nonce action.
      *
-     * @return
+     * @return string
      *
      * @see https://developer.wordpress.org/reference/functions/wp_nonce_field/
      */
-    public function nonce($wpnonce = '_swa_page_wpnonce')
+    public function nonce($wpnonce = '_swa_page_wpnonce', $action = -1)
     {
-        return wp_nonce_field(-1, $wpnonce, true, true);
+        return wp_nonce_field($action, $wpnonce, true, true);
     }
 
     /**
      * nonce_check.
      *
-     * @param string $noncefield [description]
+     * @param string     $noncefield Nonce field name.
+     * @param int|string $action     Nonce action.
      *
-     * @return
+     * @return bool
      *
      * @see https://developer.wordpress.org/reference/functions/wp_verify_nonce/
      */
-    public function verify_nonce($noncefield = '_swa_page_wpnonce')
+    public function verify_nonce($noncefield = '_swa_page_wpnonce', $action = -1)
     {
-        /*
-         * Lets verify this
-         *
-         * @return boolean
-         */
-        if ( ! isset($_POST[$noncefield]) || ! wp_verify_nonce($_POST[$noncefield])) {
+        if ( ! isset($_POST[$noncefield]) || ! \is_string($_POST[$noncefield])) {
             return false;
         }
+        $nonce = wp_unslash($_POST[$noncefield]);
+        $clean_nonce = sanitize_text_field($nonce);
 
-        return true; // nonce is invalid
+        return $clean_nonce === $nonce && (bool) wp_verify_nonce($clean_nonce, $action);
     }
 }

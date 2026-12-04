@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Membership Lock plugin.
  *
@@ -26,25 +28,38 @@ use MembershipLock\Settings\Register;
  */
 class BasicAuth
 {
+    /**
+     * @var mixed Configured credential, or null when absent.
+     */
     protected $username;
+    /**
+     * @var mixed Configured credential, or null when absent.
+     */
     protected $user_password;
+    /**
+     * @var null|bool Cached enablement flag.
+     */
     protected $auth_option;
+    /**
+     * @var mixed Raw site-name option.
+     */
     protected $web_app;
-    protected $option_name = 'mlock_basic_auth';
+    /**
+     * @var string Legacy option key; retained for subclasses.
+     */
+    protected $option_name = LockItdown::OPTION_BASIC_AUTH;
+
+    private bool $configuration_loaded = false;
 
     /**
-     * Initializes the Sucuri class.
+     * Construct without reading WordPress options or registering hooks.
      */
     public function __construct()
     {
-        $this->username      = static::get_auth('username');
-        $this->user_password = static::get_auth('password');
-        $this->auth_option   = (bool) get_option($this->option_name);
-        $this->web_app       = get_option('blogname');
     }
 
     /**
-     * Initializes the BasicAuth class.
+     * Initialize Basic Authentication during plugin startup.
      */
     public static function init(): void
     {
@@ -53,18 +68,15 @@ class BasicAuth
     }
 
     /**
-     * Registers the hooks for the BasicAuth class.
+     * Read configuration and register the existing settings and request hooks.
      */
     public function register_hooks(): void
     {
-        // if ( $this->is_production() ) {
-        //     delete_option( self::AUTH_OPTION );
-        //
-        //     return;
-        // }
+        $this->load_configuration();
 
-        new Register($this->option_name);
-        add_action('init', [ $this, 'require_auth' ]);
+        $settings = new Register($this->option_name);
+        $settings->register();
+        add_action('init', [$this, 'require_auth']);
     }
 
     /**
@@ -72,6 +84,9 @@ class BasicAuth
      */
     public function require_auth(): void
     {
+        // Also support direct invocation without hook registration.
+        $this->load_configuration();
+
         if ( ! $this->auth_option || true === $this->is_background_work()) {
             return;
         }
@@ -81,34 +96,48 @@ class BasicAuth
         /**
          * Filters which pages are allowed through basic auth.
          *
-         * @param array $allowed Allowed pages.
+         * @since 2.5.1 Present by this version; introduction version is unknown.
+         *
+         * @param string[] $allowed Exact request URIs allowed without a challenge.
+         *
+         * @return string[] Filtered request URI allowlist.
          */
-        $allowed = apply_filters('wpc_basic_auth_allowed_pages', [ '/robots.txt' ]);
+        $allowed = apply_filters('wpc_basic_auth_allowed_pages', ['/robots.txt']);
 
-        // check uri
-        if ($request_uri && \in_array($request_uri, $allowed, true)) {
+        if ($request_uri && \is_array($allowed) && \in_array($request_uri, $allowed, true)) {
             return;
         }
 
         if ($this->username && $this->user_password) {
             header('Cache-Control: no-cache, must-revalidate, max-age=0');
 
-            $authenticated = false;
-
-            if (empty($_SERVER['PHP_AUTH_USER']) && empty($_SERVER['PHP_AUTH_PW'])) {
-                $authenticated = false;
-            } elseif ($_SERVER['PHP_AUTH_USER'] === $this->username && $_SERVER['PHP_AUTH_PW'] === $this->user_password) {
-                $authenticated = true;
-            }
+            // Credentials are opaque: text sanitization would change valid passwords.
+            $user = $_SERVER['PHP_AUTH_USER'] ?? null;
+            $password = $_SERVER['PHP_AUTH_PW'] ?? null;
+            $authenticated = \is_string($user) && \is_string($password)
+                && \is_string($this->username) && \is_string($this->user_password)
+                && hash_equals($this->username, $user)
+                && hash_equals($this->user_password, $password);
 
             if ( ! $authenticated) {
+                // HTTP quoted-string syntax is different from HTML escaping.
+                $site = (string) $this->web_app;
+                $realm = addcslashes(preg_replace('/[\x00-\x1F\x7F]/', ' ', $site) ?? '', '\"\\');
                 header('HTTP/1.1 401 Authorization Required');
-                header("WWW-Authenticate: Basic realm=\"$this->web_app development site login\"");
-                exit("<h2>Wrong Credentials: $this->web_app Requires login </h2>");
+                header('WWW-Authenticate: Basic realm="' . $realm . ' development site login"');
+                // translators: %s: Site name.
+                exit('<h2>' . sprintf(esc_html__('Wrong Credentials: %s Requires login ', 'membership-lock'), esc_html($site)) . '</h2>');
             }
         }
     }
 
+    /**
+     * Retrieve the configured credential without changing its value.
+     *
+     * @param string $auth Credential selector.
+     *
+     * @return mixed Configured constant or null.
+     */
     protected static function get_auth($auth)
     {
         if (\defined('BASIC_AUTH_USER') && 'username' === $auth) {
@@ -158,24 +187,30 @@ class BasicAuth
      */
     protected function get_request_uri()
     {
-        if (isset($_SERVER['REQUEST_URI'])) {
-            return sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI']));
+        if (isset($_SERVER['REQUEST_URI']) && \is_string($_SERVER['REQUEST_URI'])) {
+            $uri = wp_unslash($_SERVER['REQUEST_URI']);
+            $clean_uri = sanitize_text_field($uri);
+
+            // Never turn a different request URI into an allowed page.
+            return $clean_uri === $uri ? $clean_uri : null;
         }
 
         return null;
     }
 
     /**
-     * Checks if the environment is in production.
-     *
-     * @return bool True if the environment is in production, false otherwise.
+     * Snapshot configuration once, at normal registration time rather than init.
      */
-    private function is_production()
+    private function load_configuration(): void
     {
-        if (\in_array(env('WP_ENVIRONMENT_TYPE'), [ 'sec', 'secure', 'prod', 'production' ], true)) {
-            return true;
+        if ($this->configuration_loaded) {
+            return;
         }
 
-        return false;
+        $this->username      = static::get_auth('username');
+        $this->user_password = static::get_auth('password');
+        $this->auth_option   = (bool) get_option($this->option_name);
+        $this->web_app       = get_option('blogname');
+        $this->configuration_loaded = true;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Membership Lock plugin.
  *
@@ -15,34 +17,32 @@
 
 namespace MembershipLock;
 
+use WP_Rewrite;
+
 /**
- *  Main Class.
- *
- * Activate lockdonw based on given mlockdown_status
+ * Coordinates membership lockdown and its existing admin presentation helpers.
  *
  * @since 1.0
  */
 final class LockItdown
 {
-    /**
-     * Private $instance.
-     *
-     * @var
-     */
-    private static $instance;
+    public const OPTION_LOCKDOWN = 'mlockdown_status';
+    public const OPTION_BASIC_AUTH = 'mlock_basic_auth';
+    public const OPTION_REST_API = 'mlockdown_rest_api';
+
+    private static ?self $instance = null;
 
     /**
-     * [__construct description].
+     * Prevent construction outside the existing singleton entry point.
      */
     private function __construct()
     {
-        // nothing to do here.
     }
 
     /**
-     * [setup description].
+     * Retrieve the existing singleton without registering hooks.
      *
-     * @return [type] [description]
+     * @return self
      */
     public static function setup()
     {
@@ -54,52 +54,85 @@ final class LockItdown
     }
 
     /**
-     * Lock.
+     * Apply the existing activation defaults independently of runtime startup.
+     *
+     * @return void
+     */
+    public static function activate(): void
+    {
+        // Preserve the existing activation behavior until D4 is explicitly resolved.
+        update_option(self::OPTION_LOCKDOWN, 0);
+        update_option(self::OPTION_BASIC_AUTH, 0);
+    }
+
+    /**
+     * Register membership protection only when the stored setting enables it.
      *
      * @return void
      */
     public function lock(): void
     {
         if ($this->lockdown()) {
-            add_action('init', [ $this, 'membershiplock' ], 10);
+            add_action('init', [$this, 'membershiplock'], 10);
         }
     }
 
     /**
      * Checks if the current request is a WP REST API request.
      *
-     * @returns boolean
+     * @return bool
      *
      * @see https://gist.github.com/devuri/f9654cc59a2a4251005ac1be0ff1a9af
      */
     public function is_rest()
     {
-        $prefix = rest_get_url_prefix();
-        if (\defined('REST_REQUEST') && REST_REQUEST
-            || isset($_GET['rest_route'])
-                && 0 === strpos(trim($_GET['rest_route'], '\\/'), $prefix, 0)) {
+        if (\defined('REST_REQUEST') && REST_REQUEST) {
             return true;
         }
+
+        $prefix = rest_get_url_prefix();
+        if (isset($_GET['rest_route'])) {
+            if ( ! \is_string($_GET['rest_route'])) {
+                return false;
+            }
+            $route = wp_unslash($_GET['rest_route']);
+            // Reject malformed input rather than turning it into an exemption.
+            $clean_route = sanitize_text_field($route);
+            if ($clean_route !== $route) {
+                return false;
+            }
+            if (0 === strpos(trim($clean_route, '\\/'), $prefix)
+                && 0 === strpos(trim($_GET['rest_route'], '\\/'), $prefix)) {
+                return true;
+            }
+        }
+
         global $wp_rewrite;
         if (null === $wp_rewrite) {
             $wp_rewrite = new WP_Rewrite();
         }
+        if (isset($_SERVER['REQUEST_URI']) && ! \is_string($_SERVER['REQUEST_URI'])) {
+            return false;
+        }
         $rest_url = wp_parse_url(trailingslashit(rest_url()));
-        $current_url = wp_parse_url(add_query_arg([ ]));
+        $current_url = wp_parse_url(add_query_arg([]));
+        $rest_path = $rest_url['path'] ?? null;
+        $current_path = $current_url['path'] ?? null;
 
-        return 0 === strpos($current_url['path'], $rest_url['path'], 0);
+        return \is_string($rest_path) && '' !== $rest_path
+            && \is_string($current_path) && 0 === strpos($current_path, $rest_path);
     }
 
     /**
-     * WordPress REST API.
+     * Return whether recognized REST requests may bypass membership lockdown.
      *
-     * Checks if we should lock the the WordPress REST API.
+     * The historical method name is retained for compatibility.
      *
      * @return bool
      */
     public function disable_rest_api()
     {
-        if (get_option('mlockdown_rest_api', false)) {
+        if (get_option(self::OPTION_REST_API, false)) {
             return true;
         }
 
@@ -107,11 +140,9 @@ final class LockItdown
     }
 
     /**
-     * Redirect to the Login Page
-     * all data will be locked behind authentication
-     * REST API data will not be available.
+     * Redirect unauthenticated WordPress requests when membership lockdown applies.
      *
-     * TODO add a message to the rest API
+     * This does not intercept static files served directly by the web server.
      *
      * @see https://developer.wordpress.org/reference/functions/auth_redirect/
      */
@@ -141,28 +172,36 @@ final class LockItdown
     }
 
     /**
-     * Get the lockdown status.
+     * Read the stored membership setting without coercing its legacy value.
      *
-     * @return bool
+     * @return mixed Raw WordPress option value; truthiness controls protection.
      */
     public function lockdown()
     {
-        return get_option('mlockdown_status');
+        return get_option(self::OPTION_LOCKDOWN);
     }
 
     /**
-     * Get the basic_auth lock status.
+     * Read the stored Basic Authentication setting without coercion.
      *
-     * @return bool
+     * @return mixed Raw WordPress option value; truthiness controls protection.
      */
     public static function basic_auth_lock()
     {
-        return get_option('mlock_basic_auth');
+        return get_option(self::OPTION_BASIC_AUTH);
     }
 
+    /**
+     * Build the existing status label for an option.
+     *
+     * @param string $lock   Display name.
+     * @param string $status Option key.
+     *
+     * @return string HTML with escaped label text.
+     */
     public function get_lock_status($lock, $status)
     {
-        return 'Status: ' . self::status($lock, get_option($status, false));
+        return esc_html__('Status: ', 'membership-lock') . self::status($lock, get_option($status, false));
     }
 
     /**
@@ -172,14 +211,14 @@ final class LockItdown
      */
     public function rest_api_button()
     {
-        if (get_option('mlockdown_rest_api', false)) {
+        if (get_option(self::OPTION_REST_API, false)) {
             $button = '<input type="hidden" id="mlockdown_rest_api" name="mlockdown_rest_api" value="0">';
-            $button .= get_submit_button('Disable REST API', 'primary', 'submit_rest_api');
+            $button .= get_submit_button(__('Disable REST API', 'membership-lock'), 'primary', 'submit_rest_api');
 
             return $button;
         }
         $button = '<input type="hidden" id="mlockdown_rest_api" name="mlockdown_rest_api" value="1">';
-        $button .= get_submit_button('Enable REST API', '', 'submit_rest_api');
+        $button .= get_submit_button(__('Enable REST API', 'membership-lock'), '', 'submit_rest_api');
 
         return $button;
     }
@@ -191,18 +230,14 @@ final class LockItdown
      */
     public function lock_button()
     {
-        // if ( self::basic_auth_lock() ) {
-        // 	return null;
-        // }
-
         if ($this->lockdown()) {
             $button = '<input type="hidden" id="membership_lockdown" name="membership_lockdown" value="0">';
-            $button .= get_submit_button('Deactivate', 'browser button-hero');
+            $button .= get_submit_button(__('Deactivate', 'membership-lock'), 'browser button-hero');
 
             return $button;
         }
         $button = '<input type="hidden" id="membership_lockdown" name="membership_lockdown" value="1">';
-        $button .= get_submit_button('Activate', 'button-primary button-hero');
+        $button .= get_submit_button(__('Activate', 'membership-lock'), 'button-primary button-hero');
 
         return $button;
     }
@@ -216,13 +251,12 @@ final class LockItdown
     {
         if (self::basic_auth_lock()) {
             $button = '<input type="hidden" id="basic_auth_lockdown" name="basic_auth_lockdown" value="0">';
-            $button .= get_submit_button('Deactivate Basic Authentication', '', 'submit_basic_auth');
+            $button .= get_submit_button(__('Deactivate Basic Authentication', 'membership-lock'), '', 'submit_basic_auth');
 
             return $button;
         }
         $button = '<input type="hidden" id="basic_auth_lockdown" name="basic_auth_lockdown" value="1">';
-        $button .= get_submit_button('Activate Basic Authentication', 'button-primary button-hero', 'submit_basic_auth');
-        ;
+        $button .= get_submit_button(__('Activate Basic Authentication', 'membership-lock'), 'button-primary button-hero', 'submit_basic_auth');
 
         return $button;
     }
@@ -246,7 +280,7 @@ final class LockItdown
 	        font-weight: 600;
 	        text-transform: capitalize;
 	        padding-left: 8px;
-	        padding-right: 8px;" class="lockdown status-on">' . strtoupper($lock) . ' enabled</span>';
+	        padding-right: 8px;" class="lockdown status-on">' . esc_html(strtoupper((string) $lock)) . ' ' . esc_html__('enabled', 'membership-lock') . '</span>';
         }
 
         return '<span style="
@@ -257,6 +291,6 @@ final class LockItdown
 	        font-weight: 600;
 	        text-transform: capitalize;
 	        padding-left: 8px;
-	        padding-right: 8px;" class="lockdown status-on">' . strtoupper($lock) . ' disabled</span>';
+	        padding-right: 8px;" class="lockdown status-on">' . esc_html(strtoupper((string) $lock)) . ' ' . esc_html__('disabled', 'membership-lock') . '</span>';
     }
 }

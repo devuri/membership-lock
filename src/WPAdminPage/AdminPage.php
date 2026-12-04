@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Membership Lock plugin.
  *
@@ -21,7 +23,6 @@ if ( ! \defined('ABSPATH')) {
     exit;
 }
 
-
 abstract class AdminPage
 {
     /**
@@ -33,7 +34,7 @@ abstract class AdminPage
      * get the current plugin dir path
      * set this in the $main_menu array.
      *
-     * @var [type]
+     * @var string
      */
     private $plugin_path;
 
@@ -88,7 +89,7 @@ abstract class AdminPage
      * (callable) (Optional) The function to be called
      * to output the content for this page.Default value: ''
      *
-     * @var string
+     * @var callable
      *
      * @see https://developer.wordpress.org/reference/functions/add_menu_page/
      */
@@ -117,7 +118,7 @@ abstract class AdminPage
      * (int) (Optional) The position in the menu order this item should appear.
      * Default value: null
      *
-     * @var int
+     * @var null|float|int
      *
      * @see https://developer.wordpress.org/reference/functions/add_menu_page/
      */
@@ -135,7 +136,7 @@ abstract class AdminPage
     /**
      * $submenu_args.
      *
-     * @var array submenu_args
+     * @var array<int|string, mixed>
      *
      * @see https://developer.wordpress.org/reference/functions/add_submenu_page/
      */
@@ -144,16 +145,15 @@ abstract class AdminPage
     /**
      * menu color.
      *
-     * @var [type]
+     * @var string
      */
     private $mcolor = '#0071A1';
 
     /**
      * Initialization.
      *
-     * @param array $main_menu     Main menu
-     * @param array $submenu_items submenu items
-     * @param array $admin_only    special admin only menu
+     * @param array<string, mixed>     $main_menu     Main menu
+     * @param array<int|string, mixed> $submenu_items submenu items
      *
      * @since 1.0
      */
@@ -174,30 +174,30 @@ abstract class AdminPage
          * @see https://developer.wordpress.org/reference/functions/wp_parse_args/
          */
         $default = [];
-        $default['id'] 	        = 'no-ID-provided';
-        $default['pro'] 	      = false;
-        $default['mcolor'] 	    = $this->mcolor;
-        $default['page_title'] 	= 'Page Title';
-        $default['menu_title'] 	= 'Title';
-        $default['capability'] 	= 'manage_options';
-        $default['menu_slug'] 	= null;
-        $default['function'] 	  = [ $this, 'menu_callback' ];
-        $default['icon_url'] 	  = null;
-        $default['position'] 	  = null;
-        $default['prefix']      = null;
+        $default['id'] = 'no-ID-provided';
+        $default['pro'] = false;
+        $default['mcolor'] = $this->mcolor;
+        $default['page_title'] = 'Page Title';
+        $default['menu_title'] = 'Title';
+        $default['capability'] = 'manage_options';
+        $default['menu_slug'] = null;
+        $default['function'] = [$this, 'menu_callback'];
+        $default['icon_url'] = null;
+        $default['position'] = null;
+        $default['prefix'] = null;
         $default['plugin_path'] = plugin_dir_path(__FILE__);
         $args = wp_parse_args($args, $default);
 
         /*
          * define menu vars
-         * @var [type]
+         * @var string
          */
         $this->mcolor       = $args['mcolor'];
         $this->page_title   = $args['page_title'];
         $this->menu_title   = $args['menu_title'];
         $this->capability   = $args['capability'];
         $this->menu_slug    = $args['menu_slug'];
-        $this->function     = [ $this, 'menu_callback' ];
+        $this->function     = [$this, 'menu_callback'];
         $this->icon_url     = $args['icon_url'];
         $this->position     = $args['position'];
         $this->prefix       = $args['prefix'];
@@ -205,32 +205,29 @@ abstract class AdminPage
 
         // submenu
         $this->submenu_args = $submenu_items;
-
-        // actions
-        $this->wp_actions();
     }
 
     /**
-     * lets load our actions.
+     * Register the legacy admin hooks after construction.
      *
-     * @return
+     * @return void
      */
-    public function wp_actions()
+    public function wp_actions(): void
     {
         // ok lets create the menu
-        add_action('admin_menu', [ $this, 'build_menu' ]);
+        add_action('admin_menu', [$this, 'build_menu']);
 
         // styles_admin
-        add_action('admin_enqueue_scripts', [ $this, 'admin_page_styles']);
+        add_action('admin_enqueue_scripts', [$this, 'admin_page_styles']);
 
         // footer_separator
-        add_action('swa_footer', [ $this, 'footer_separator' ]);
+        add_action('swa_footer', [$this, 'footer_separator']);
     }
 
     /**
      * menu_args.
      *
-     * @return array get the menu args
+     * @return array<int, mixed> Menu argument values.
      */
     public function args()
     {
@@ -249,7 +246,7 @@ abstract class AdminPage
     /**
      * Load the FormHelper class.
      *
-     * @return [type] [description]
+     * @return Form
      */
     public function form()
     {
@@ -259,7 +256,7 @@ abstract class AdminPage
     /**
      * get the instance.
      *
-     * @return object
+     * @return self
      */
     public function instance()
     {
@@ -269,7 +266,7 @@ abstract class AdminPage
     /**
      * whats the version.
      *
-     * @return [type] [description]
+     * @return string
      */
     public function admin_gui_version()
     {
@@ -279,13 +276,12 @@ abstract class AdminPage
     /**
      * admin  path.
      *
-     * @return [type] [description]
+     * @return string
      */
     public function admin_path()
     {
         return $this->plugin_path . 'pages/';
     }
-
 
     /**
      * Styles on header action.
@@ -343,7 +339,7 @@ abstract class AdminPage
     /**
      * get the page name.
      *
-     * @return [type] [description]
+     * @return string
      */
     public function page_name()
     {
@@ -355,9 +351,9 @@ abstract class AdminPage
      *
      * @param mixed $access
      *
-     * @return [type] [description]
+     * @return void
      */
-    public function header($access = 'manage_options')
+    public function header($access = 'manage_options'): void
     {
         $header = plugin_dir_path(__FILE__) . 'pages/header.admin.php';
         $this->require_page($header);
@@ -366,9 +362,9 @@ abstract class AdminPage
     /**
      * Load the admin page header.
      *
-     * @return [type] [description]
+     * @return void
      */
-    public function footer()
+    public function footer(): void
     {
         $header = plugin_dir_path(__FILE__) . 'pages/footer.admin.php';
         $this->require_page($header);
@@ -379,9 +375,7 @@ abstract class AdminPage
      *
      * @since 1.0
      *
-     * @param string $admin_page the admin page name
-     *
-     * @return
+     * @return string
      */
     public function load_admin_page()
     {
@@ -393,11 +387,9 @@ abstract class AdminPage
      *
      * @since 1.0
      *
-     * @param string $page_name
-     *
-     * @return
+     * @return void
      */
-    public function admin_page()
+    public function admin_page(): void
     {
         // setup the pages
         $this->header();
@@ -406,22 +398,22 @@ abstract class AdminPage
     }
 
     /**
-     * [require_page description].
+     * Load the existing template or render a file-location error.
      *
-     * @param  [type] $adminfile [description]
+     * @param string $adminfile Template path.
      *
-     * @return [type]            [description]
+     * @return void
      */
-    public function require_page($adminfile)
+    public function require_page($adminfile): void
     {
         if (file_exists($adminfile)) {
             require_once $adminfile;
         } else {
-            $file_location_error = '<h1>' . __('Menu file location error : Experiencing Technical Issues, Please Contact Admin') . '</h1>';
+            $file_location_error = '<h1>' . esc_html__('Menu file location error : Experiencing Technical Issues, Please Contact Admin', 'membership-lock') . '</h1>';
             // only show full file path to admin user
             if (current_user_can('manage_options')) {
-                $file_location_error  = '<h2>' . __('Please check file location, Page Does not Exist') . ' </h2>';
-                $file_location_error .= '<span class="alert-danger">' . $adminfile . '</span> ' . __('location of file was not found') . ' </p>';
+                $file_location_error  = '<h2>' . esc_html__('Please check file location, Page Does not Exist', 'membership-lock') . ' </h2>';
+                $file_location_error .= '<span class="alert-danger">' . esc_html($adminfile) . '</span> ' . esc_html__('location of file was not found', 'membership-lock') . ' </p>';
             }
             // user feedback
             echo $file_location_error;
@@ -495,11 +487,11 @@ abstract class AdminPage
      *
      * get the menu slug without the $prefix
      *
-     * @return [type] [description]
+     * @return string
      */
     public function menu_slug()
     {
-        return str_replace($this->prefix . '-', '', $this->menu_slug);
+        return str_replace($this->prefix . '-', '', (string) $this->menu_slug);
     }
 
     /**
@@ -507,10 +499,15 @@ abstract class AdminPage
      *
      * @since 1.0
      *
-     * @return
+     * @return void
      */
-    public static function admin_header()
+    public static function admin_header(): void
     {
+        /*
+         * Fires at the legacy admin header boundary.
+         *
+         * @since 2.5.1 Present by this version; introduction version is unknown.
+         */
         do_action('swa_head');
     }
 
@@ -519,27 +516,32 @@ abstract class AdminPage
      *
      * @since 1.0
      *
-     * @return
+     * @return void
      */
-    public static function admin_footer()
+    public static function admin_footer(): void
     {
+        /*
+         * Fires at the legacy admin footer boundary.
+         *
+         * @since 2.5.1 Present by this version; introduction version is unknown.
+         */
         do_action('swa_footer');
     }
 
     /**
      * Admin Page Title.
      *
-     * @return
+     * @return string
      *
      * @since 1.0
      */
     public function menu_title()
     {
         $menu_title = '<h2 class="wll-admin-dashicons-before ';
-        $menu_title .= $this->icon_url;
+        $menu_title .= esc_attr($this->icon_url);
         $menu_title .= '">';
         $menu_title .= '<span class="wll-admin-title">';
-        $menu_title .= __($this->page_title);
+        $menu_title .= esc_html(__($this->page_title));
         $menu_title .= '</span>';
         $menu_title .= '</h2>';
 
@@ -549,12 +551,12 @@ abstract class AdminPage
     /**
      * Main Menu.
      *
-     * @return
+     * @return void
      *
      * @see https://developer.wordpress.org/reference/functions/add_menu_page/
      * @since 1.0
      */
-    public function build_menu()
+    public function build_menu(): void
     {
         // prefix the slug to avoid any conflicts
         $this->menu_slug = $this->prefix . '-' . $this->menu_slug;
@@ -565,7 +567,7 @@ abstract class AdminPage
             $this->menu_title,
             $this->capability,
             $this->menu_slug,
-            [ $this, 'menu_callback' ],
+            [$this, 'menu_callback'],
             $this->icon_url,
             $this->position
         );
@@ -602,7 +604,7 @@ abstract class AdminPage
                 ucwords(__($this->submenu_val($submenu_item, 'name'))),
                 $submenu_access,
                 $submenu_slug,
-                [ $this, 'menu_callback' ]
+                [$this, 'menu_callback']
             );
         }
     }
@@ -627,4 +629,4 @@ abstract class AdminPage
 
         return $subm[$item];
     }
-}// class
+}

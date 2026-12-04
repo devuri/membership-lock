@@ -7,13 +7,13 @@ if ( ! is_user_logged_in()) {
 // thickbox support
 add_thickbox();
 
-?><div id="wll-important-notice" style="background-color:<?php echo $this->mcolor; ?>;">
+?><div id="wll-important-notice" style="background-color:<?php echo esc_attr($this->mcolor); ?>;">
   <span class="wll-notice-message">
     <!-- notes -->
   </span>
 </div>
 <header class="wll-header"><?php
-  echo $this->menu_title();
+  echo $this->menu_title(); // Markup is escaped at construction in menu_title().
 $this->tab_menu();
 ?></header>
 	<div class="wrap"><h2></h2></div><!---admin notices -->
