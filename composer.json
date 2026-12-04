@@ -8,7 +8,6 @@
     },
     "require-dev": {
         "devuri/wp-adapter": "^0.2.0",
-        "devuri/wp-hook-scanner": "^0.1.2",
         "devuri/zipit": "^0.2",
         "ergebnis/composer-normalize": "^2.42",
         "fakerphp/faker": "^1.23",
