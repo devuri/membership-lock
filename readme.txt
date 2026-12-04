@@ -4,7 +4,7 @@ Donate link: https://wpbrisko.com/wordpress-plugins/
 Tags: privacy, members-only, membership, memberships,lock,Restrict access
 Requires at least: 4.0
 Tested up to: 5.7
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,10 @@ After you install and activate the plugin, you will see a new menu item in the a
 2. This is the second screen shot
 
 == Changelog ==
+
+= 2.5.1 =
+* Allow WordPress cron, WP-CLI and AJAX requests through membership lockdown, consistent with the existing Basic Authentication background exemptions.
+* Anonymous AJAX handlers must enforce their own access controls. Public-facing login redirects and REST API settings are unchanged.
 
 
 == Upgrade Notice ==
