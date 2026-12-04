@@ -10,7 +10,6 @@ return [
 	    'readme.txt',
         'assets',
         'src',
-        'vendor',
     ],
     'outputDir' => __DIR__ . '/build',
     'outputFile' => 'membership-lock.zip',

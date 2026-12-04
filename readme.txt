@@ -51,6 +51,7 @@ After you install and activate the plugin, you will see a new menu item in the a
 
 = 3.0.4 =
 * Removed the superseded admin framework and an unused bundled library.
+* Simplified plugin loading and removed the unused runtime autoloader.
 
 = 3.0.3 =
 * Restored color-coded status indicators for membership lockdown and Basic Authentication.
