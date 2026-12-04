@@ -34,11 +34,14 @@ jobs:
         run: composer zipit
 
       - name: Install SVN
-        run: sudo apt-get install -y subversion
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y subversion rsync
 
       - name: Deploy to WordPress.org
         run: bash ./bin/deploy.sh
         env:
+          SLUG: membership-lock
           SVN_USERNAME: ${{ secrets.WP_SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.WP_SVN_PASSWORD }}
           CLEANUP_OLD_TAGS: ${{ inputs.cleanup_old_tags }}
