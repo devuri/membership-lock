@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Publish the existing composer zipit build to WordPress.org SVN.
+# Publish an existing WordPress plugin build to WordPress.org SVN.
 # Exit 0 on success; nonzero on failure. No interactive prompts.
 set +x
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-SLUG='membership-lock'
+SLUG="${SLUG:-}"
 BUILD_DIR="$PWD/build/$SLUG"
 SVN_URL="https://plugins.svn.wordpress.org/$SLUG"
 CLEANUP_OLD_TAGS="${CLEANUP_OLD_TAGS:-false}"
@@ -62,7 +62,15 @@ svn_run() {
 }
 
 stable_tag() {
-    sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' "$1"
+    sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/Ip' "$1"
+}
+
+# WordPress plugin headers are read from the first 8 KiB of a PHP file.
+# Accept ordinary comment styles and CRLF line endings without loading PHP.
+plugin_header() {
+    head -c 8192 -- "$1" | tr '\r' '\n' |
+        sed -nE "s|^([[:blank:]]*<\?php)?[[:blank:]/*#@]*$2:[[:blank:]]*(.*)|\\2|Ip" |
+        sed -E 's@[[:space:]]*(\*/|\?>).*$@@; s/[[:space:]]+$//'
 }
 
 # 1. Preflight ------------------------------------------------------------
@@ -77,19 +85,35 @@ done
 [[ "$CLEANUP_OLD_TAGS" == true || "$CLEANUP_OLD_TAGS" == false ]] ||
     fail 'CLEANUP_OLD_TAGS must be true or false.'
 
-for file in readme.txt membership-lockdown.php vendor/autoload.php; do
-    [[ -s "$BUILD_DIR/$file" ]] || fail "Missing build file: $file. Run composer zipit first."
+[[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]] ||
+    fail 'SLUG must be a valid WordPress.org plugin slug.'
+[[ -d "$BUILD_DIR" ]] || fail "Build directory not found: build/$SLUG/. Build the plugin first."
+[[ -s "$BUILD_DIR/readme.txt" ]] || fail 'Missing or empty build readme.txt.'
+
+# A WordPress plugin entry point is identified by its Plugin Name header,
+# not by its filename, dependencies, or internal directory structure.
+PLUGIN_FILES=()
+for file in "$BUILD_DIR"/*.php; do
+    [[ -f "$file" ]] || continue
+    name=$(plugin_header "$file" 'Plugin Name')
+    [[ -n "$name" ]] || continue
+    PLUGIN_FILES+=("$file")
 done
 
+case "${#PLUGIN_FILES[@]}" in
+    0) fail 'No root PHP file contains a Plugin Name header.' ;;
+    1) PLUGIN_FILE="${PLUGIN_FILES[0]}" ;;
+    *) fail 'Multiple root PHP files contain Plugin Name headers. Check the release build.' ;;
+esac
+
 VERSION=$(stable_tag "$BUILD_DIR/readme.txt")
-HEADER_VERSION=$(sed -nE \
-    's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' \
-    "$BUILD_DIR/membership-lockdown.php")
+HEADER_VERSION=$(plugin_header "$PLUGIN_FILE" 'Version')
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Invalid Stable tag in build readme.txt.'
 [[ "$VERSION" == "$HEADER_VERSION" ]] || fail 'Plugin header and readme versions do not match.'
 
 ok "Build: build/$SLUG/"
+ok "Plugin entry point: ${PLUGIN_FILE##*/}"
 ok "Release: $VERSION"
 printf '  Repository: %s\n  Old tag cleanup: %s\n' "$SVN_URL" "$CLEANUP_OLD_TAGS"
 
@@ -182,7 +206,7 @@ ok 'SVN commit completed.'
 
 step 'Verify published release'
 PUBLISHED_README=$(svn_run cat "$SVN_URL/tags/$VERSION/readme.txt")
-PUBLISHED_VERSION=$(sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+)[[:space:]]*$/\1/p' <<< "$PUBLISHED_README")
+PUBLISHED_VERSION=$(stable_tag /dev/stdin <<< "$PUBLISHED_README")
 [[ "$PUBLISHED_VERSION" == "$VERSION" ]] || fail 'Published tag version does not match the build.'
 ok 'Release tag verified in SVN.'
 
