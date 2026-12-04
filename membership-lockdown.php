@@ -12,7 +12,7 @@
  * Plugin Name:       Membership Lock
  * Plugin URI:        https://wpbrisko.com/wordpress-plugins/
  * Description:       Membership Lock down lets you easily lock all post content including attached images, video, docs, and everything else.
- * Version:           2.5.0
+ * Version:           2.5.1
  * Requires at least: 4.6
  * Requires PHP:      5.6
  * Author:            uriel
@@ -29,7 +29,7 @@
 	}
 
 	// plugin directory.
-	define( 'SWMLD_VERSION', '2.4.4' );
+	define( 'SWMLD_VERSION', '2.5.1' );
 
 	// plugin directory.
 	define( 'SWMLD_DIR', dirname( __FILE__ ) );

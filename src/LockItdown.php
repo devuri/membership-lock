@@ -96,6 +96,16 @@ final class LockItdown {
 
 		global $pagenow;
 
+		// Match the background-request exemptions in BasicAuth.
+		// AJAX handlers remain responsible for their own authorization.
+		if (
+			( defined( 'DOING_CRON' ) && DOING_CRON ) ||
+			( defined( 'WP_CLI' ) && WP_CLI ) ||
+			( defined( 'DOING_AJAX' ) && DOING_AJAX )
+		) {
+			return;
+		}
+
 		if ( $this->disable_rest_api() && $this->is_rest() ) {
 			return;
 		}
