@@ -37,18 +37,18 @@
         "build": [
             "composer install",
             "@test",
-			"bin/gdep",
+            "bin/gdep",
             "composer install --no-dev",
             "bin/zipit copy",
             "bin/zipit"
         ],
-		"zipit": [
-			"composer install",
-			"composer install --no-dev",
-			"bin/gdep",
-			"bin/zipit copy",
-			"bin/zipit"
-		],
+        "zipit": [
+            "composer install",
+            "composer install --no-dev",
+            "bin/gdep",
+            "bin/zipit copy",
+            "bin/zipit"
+        ],
         "codefix": [
             "@php-cs-fixer"
         ],
@@ -70,7 +70,7 @@
             "vendor/bin/psalm --alter --issues=InvalidNullableReturnType,MismatchingDocblockReturnType,InvalidReturnType,InvalidFalsableReturnType,LessSpecificReturnType,MissingParamType"
         ],
         "php-compat": "phpcs {{plugin-slug}}.php uninstall.php src/ --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4-",
-		"normalize": "composer-normalize",
+        "normalize": "composer-normalize",
         "psalm-info": "psalm --show-info=true",
         "psalm-secure": "psalm --taint-analysis",
         "test:unit": "phpunit -c phpunit.xml --testdox",
