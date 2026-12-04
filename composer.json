@@ -1,10 +1,10 @@
 {
-    "autoload": {
-      "psr-4": {
-        "MembershipLock\\":"src"
-      }
-    },
-    "config": {
-    "optimize-autoloader": false
+  "autoload": {
+    "psr-4": {
+      "MembershipLock\\": "src"
     }
+  },
+  "config": {
+    "optimize-autoloader": false
+  }
 }
