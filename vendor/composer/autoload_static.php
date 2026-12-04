@@ -22,14 +22,11 @@ class ComposerStaticInit78b2fc3ed8d44f0dd86ca5d881dc3ce2
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'MembershipLock\\Admin\\MembershipAdmin' => __DIR__ . '/../..' . '/src/Admin/MembershipAdmin.php',
         'MembershipLock\\Admin\\SettingsPage' => __DIR__ . '/../..' . '/src/Admin/SettingsPage.php',
         'MembershipLock\\BasicAuth' => __DIR__ . '/../..' . '/src/BasicAuth.php',
         'MembershipLock\\LockItdown' => __DIR__ . '/../..' . '/src/LockItdown.php',
         'MembershipLock\\Settings' => __DIR__ . '/../..' . '/src/Settings.php',
         'MembershipLock\\Settings\\Register' => __DIR__ . '/../..' . '/src/Settings/Register.php',
-        'MembershipLock\\WPAdminPage\\AdminPage' => __DIR__ . '/../..' . '/src/WPAdminPage/AdminPage.php',
-        'MembershipLock\\WPAdminPage\\FormHelper' => __DIR__ . '/../..' . '/src/WPAdminPage/FormHelper.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

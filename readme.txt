@@ -4,7 +4,7 @@ Donate link: https://wpbrisko.com/wordpress-plugins/
 Tags: privacy, members-only, membership, memberships,lock,Restrict access
 Requires at least: 6.0
 Tested up to: 5.7
-Stable tag: 3.0.3
+Stable tag: 3.0.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,10 @@ After you install and activate the plugin, you will see a new menu item in the a
 2. This is the second screen shot
 
 == Changelog ==
+
+= 3.0.4 =
+* Removed the superseded admin framework and an unused bundled library.
+* Simplified plugin loading and removed the unused runtime autoloader.
 
 = 3.0.3 =
 * Restored color-coded status indicators for membership lockdown and Basic Authentication.
