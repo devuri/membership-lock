@@ -18,7 +18,7 @@ jobs:
           php-version: '8.1'
 
       - name: Build plugin
-        run: composer build
+        run: composer zipit
 
       - name: Deploy to WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@stable
