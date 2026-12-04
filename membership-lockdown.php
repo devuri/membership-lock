@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Membership Lock
  * Plugin URI:        https://github.com/devuri/wp-membership-lock
- * Description:       Membership Lock down lets you easily lock all post content including attached images, video, docs, and everything else.
+ * Description:       Membership Lock down, lets you easily lock all post content including attached images, video, docs, and everything else.
  * Version:           3.0.2
  * Requires at least: 6.0
  * Requires PHP:      8.1
