@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.2](https://github.com/devuri/wp-membership-lock/compare/3.0.1...3.0.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* remove hook scanner Update composer.json ([6348bee](https://github.com/devuri/wp-membership-lock/commit/6348bee8ebf918a7438250e84750c43198127cb5))
+* remove hook scanner Update composer.json ([4d286e8](https://github.com/devuri/wp-membership-lock/commit/4d286e8abbb6afc4bf93bcc3b510f23807f760ff))
+
+
+### Miscellaneous Chores
+
+* version bump 3.0.2 ([760f3f5](https://github.com/devuri/wp-membership-lock/commit/760f3f5d0a7d1d059c6533e6dea0c8bdf049535e))
+* version bump 3.0.2 ([a9fbfcb](https://github.com/devuri/wp-membership-lock/commit/a9fbfcb95aa25bf0f0186318156a4c59400ca79a))
+* version bump 3.0.2 ([fece32a](https://github.com/devuri/wp-membership-lock/commit/fece32a2909e79b0480c51d10e75aa3dc8be4637))
+* version bump 3.0.2 ([985b1ea](https://github.com/devuri/wp-membership-lock/commit/985b1eab5b18c612d656d5b7095e58decd59646c))
+
 ## [3.0.1](https://github.com/devuri/wp-membership-lock/compare/3.0.0...3.0.1) (2026-12-04)
 
 
