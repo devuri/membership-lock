@@ -3,8 +3,8 @@ Contributors: icelayer
 Donate link: https://wpbrisko.com/wordpress-plugins/
 Tags: privacy, members-only, membership, memberships,lock,Restrict access
 Requires at least: 6.0
-Tested up to: 5.7
-Stable tag: 3.0.4
+Tested up to: 7.0
+Stable tag: 3.0.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -77,7 +77,7 @@ Yes. Membership Lock includes a setting to allow REST API requests during member
 
 == Changelog ==
 
-= 3.0.4 =
+= 3.0.5 =
 * Improved plugin performance and maintainability by removing unused code and simplifying plugin loading.
 
 = 3.0.3 =
