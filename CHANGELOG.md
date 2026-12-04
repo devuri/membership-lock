@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.0.1](https://github.com/devuri/wp-membership-lock/compare/3.0.0...3.0.1) (2026-12-04)
+
+
+### Miscellaneous Chores
+
+* fix zipit ([ee57eb2](https://github.com/devuri/wp-membership-lock/commit/ee57eb2ac9843324ab368224b3e71fcbee30d2da))
+* fix zipit ([744572e](https://github.com/devuri/wp-membership-lock/commit/744572e88d116be1ad3427cb4e3b6924a6adc04c))
+* version bump 3.0.1 ([2af4797](https://github.com/devuri/wp-membership-lock/commit/2af4797d4b8c09026152c00021c9898d3a0cb4f4))
+* version bump 3.0.1 ([7331a47](https://github.com/devuri/wp-membership-lock/commit/7331a47a841ebf5e2f3ce8d96ad218546cb86ead))
+
 ## [3.0.0](https://github.com/devuri/membership-lock/compare/2.5.1...3.0.0) (2026-12-04)
 
 
