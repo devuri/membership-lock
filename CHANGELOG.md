@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.4](https://github.com/devuri/wp-membership-lock/compare/3.0.3...3.0.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* removed superseded admin framework and an unused bundled library. ([2d36818](https://github.com/devuri/wp-membership-lock/commit/2d3681880e92d3a5db3bf032c25e4e5f2c06b9cd))
+* removed the unused runtime autoloader ([1d76e3d](https://github.com/devuri/wp-membership-lock/commit/1d76e3d9d10dde6b8376fd844c5dc24b94029713))
+
 ## [3.0.3](https://github.com/devuri/wp-membership-lock/compare/3.0.2...3.0.3) (2026-12-04)
 
 
