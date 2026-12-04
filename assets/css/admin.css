@@ -1,0 +1,335 @@
+/*
+ * Stylesheet map: 01 Tokens and shell; 02 Header; 03 Notices;
+ * 04 Cards; 05 Form rows and controls; 06 Save action.
+ * Responsive rules live with their component. No legacy styles are loaded.
+ */
+
+/* 01. Tokens and shell */
+.swmld-admin-screen {
+    --swmld-admin-wp-gutter: 20px;
+    --swmld-admin-content-max: 1180px;
+    --swmld-admin-content-gutter: 32px;
+    --swmld-admin-header-height: 62px;
+    --swmld-admin-label-column: 190px;
+    --swmld-admin-bg: #f6f7f7;
+    --swmld-admin-surface: #fff;
+    --swmld-admin-surface-subtle: #f8f9fa;
+    --swmld-admin-surface-code: #f1f3f5;
+    --swmld-admin-text: #1d2327;
+    --swmld-admin-text-strong: #2c3338;
+    --swmld-admin-text-muted: #646970;
+    --swmld-admin-text-faint: #6c7177;
+    --swmld-admin-border: #dfe3e8;
+    --swmld-admin-divider: #edf0f2;
+    --swmld-admin-control-border: #a7aaad;
+    --swmld-admin-accent: #2f6fed;
+    --swmld-admin-accent-hover: #1e5fd7;
+    --swmld-admin-accent-soft: #f4f7ff;
+    --swmld-admin-danger: #d63638;
+    --swmld-admin-danger-hover: #b32d2e;
+    --swmld-admin-danger-border: #ef5a5c;
+    --swmld-admin-danger-soft: #fff6f6;
+    --swmld-admin-status-enabled-text: #167344;
+    --swmld-admin-status-enabled-bg: #e7f5ec;
+    --swmld-admin-status-disabled-text: #b32d2e;
+    --swmld-admin-status-disabled-bg: #fce8e8;
+    --swmld-admin-status-setup-text: #805b00;
+    --swmld-admin-status-setup-bg: #fff3cd;
+    --swmld-admin-success-border: #b8dfc8;
+    --swmld-admin-success-soft: #f0fbf4;
+    --swmld-admin-text-size-meta: 11px;
+    --swmld-admin-text-size-compact: 12px;
+    --swmld-admin-text-size-nav: 13px;
+    --swmld-admin-text-size-section: 16px;
+    --swmld-admin-radius-card: 8px;
+    --swmld-admin-radius-inner: 6px;
+    --swmld-admin-radius-control: 4px;
+    --swmld-admin-radius-notice: 7px;
+    --swmld-admin-shadow-card: 0 2px 5px rgba(0, 0, 0, 0.045);
+    --swmld-admin-shadow-header-piece: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+@media screen and (max-width: 900px) {
+    .swmld-admin-screen { --swmld-admin-label-column: 170px; }
+}
+
+@media screen and (max-width: 782px) {
+    .swmld-admin-screen {
+        --swmld-admin-wp-gutter: 10px;
+        --swmld-admin-content-gutter: 14px;
+        --swmld-admin-header-height: 58px;
+    }
+}
+
+.swmld-admin-screen #wpcontent,
+.swmld-admin-screen #wpbody-content {
+    background: var(--swmld-admin-bg);
+}
+
+.swmld-admin-content.wrap {
+    box-sizing: border-box;
+    width: calc(100% - (2 * var(--swmld-admin-content-gutter)));
+    max-width: var(--swmld-admin-content-max);
+    margin: 0 auto;
+    padding: 24px 0 44px;
+    overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 782px) {
+    .swmld-admin-content.wrap { padding-top: 22px; }
+}
+
+/* 02. Product header */
+.swmld-admin-header {
+    box-sizing: border-box;
+    width: calc(100% + var(--swmld-admin-wp-gutter));
+    margin-inline-start: calc(-1 * var(--swmld-admin-wp-gutter));
+    background: var(--swmld-admin-surface);
+    border-bottom: 1px solid var(--swmld-admin-border);
+}
+
+.swmld-admin-header__inner {
+    box-sizing: border-box;
+    min-height: var(--swmld-admin-header-height);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.swmld-admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.swmld-admin-brand__icon,
+.swmld-admin-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    background: var(--swmld-admin-accent);
+    color: var(--swmld-admin-surface);
+    font-size: 17px;
+    line-height: 30px;
+}
+
+.swmld-admin-brand__icon { border-radius: var(--swmld-admin-radius-inner); }
+.swmld-admin-brand__name {
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--swmld-admin-text);
+    overflow-wrap: anywhere;
+}
+.swmld-admin-brand__version {
+    display: inline-flex;
+    min-height: 22px;
+    align-items: center;
+    background: var(--swmld-admin-surface-code);
+    color: var(--swmld-admin-text-muted);
+    font-size: var(--swmld-admin-text-size-meta);
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+.swmld-admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 24px;
+    font-size: var(--swmld-admin-text-size-nav);
+}
+.swmld-admin-nav a {
+    color: var(--swmld-admin-text-strong);
+    text-decoration: none;
+    font-weight: 500;
+}
+.swmld-admin-nav a:hover { color: var(--swmld-admin-accent-hover); }
+.swmld-admin-nav a:focus-visible {
+    outline: 2px solid var(--swmld-admin-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--swmld-admin-surface);
+    border-radius: 3px;
+}
+
+@media screen and (max-width: 782px) {
+    .swmld-admin-header__inner { padding-inline: 16px; gap: 14px; }
+    .swmld-admin-brand__version { display: none; }
+    .swmld-admin-nav { gap: 8px 13px; font-size: var(--swmld-admin-text-size-compact); }
+}
+@media screen and (max-width: 540px) {
+    .swmld-admin-header__inner { flex-direction: column; align-items: stretch; gap: 10px; padding-block: 12px; }
+    .swmld-admin-brand__icon { width: 28px; height: 28px; }
+    .swmld-admin-nav { width: 100%; }
+}
+
+/* 03. Native top-level notices; no relocation or suppression. */
+.swmld-admin-screen #wpbody-content > :is(.notice, .updated, .error) {
+    box-sizing: border-box;
+    width: calc(100% - (2 * var(--swmld-admin-content-gutter)));
+    max-width: var(--swmld-admin-content-max);
+    margin: 18px auto 0;
+    border-radius: var(--swmld-admin-radius-notice);
+    box-shadow: none;
+}
+.swmld-admin-screen #wpbody-content > :is(.notice, .updated, .error) + :is(.notice, .updated, .error) { margin-top: 12px; }
+.swmld-admin-screen #wpbody-content > .notice-success {
+    background: var(--swmld-admin-success-soft);
+    border-block-color: var(--swmld-admin-success-border);
+    border-inline-end-color: var(--swmld-admin-success-border);
+}
+.swmld-admin-screen #wpbody-content > :is(.notice, .updated, .error) ~ .swmld-admin-content { padding-top: 12px; }
+@media screen and (max-width: 782px) {
+    .swmld-admin-screen #wpbody-content > :is(.notice, .updated, .error) { margin-top: 14px; }
+    .swmld-admin-screen #wpbody-content > :is(.notice, .updated, .error) ~ .swmld-admin-content { padding-top: 10px; }
+}
+
+/* 04. Settings cards */
+.swmld-admin-card {
+    margin: 0 0 14px;
+    overflow: hidden;
+    border: 1px solid var(--swmld-admin-border);
+    border-radius: var(--swmld-admin-radius-card);
+    background: var(--swmld-admin-surface);
+    box-shadow: var(--swmld-admin-shadow-card);
+}
+.swmld-admin-card__header {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 15px 20px 14px;
+}
+.swmld-admin-card__icon { border-radius: 50%; }
+.swmld-admin-card__heading h2 {
+    margin: 0;
+    color: var(--swmld-admin-text);
+    font-size: var(--swmld-admin-text-size-section);
+    font-weight: 600;
+    line-height: 1.4;
+}
+.swmld-admin-card__heading p {
+    margin: 3px 0 0;
+    color: var(--swmld-admin-text-muted);
+    line-height: 1.5;
+}
+.swmld-admin-card__status {
+    justify-self: start;
+    align-self: center;
+    max-width: 12rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: var(--swmld-admin-text-size-compact);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.swmld-admin-card__status--enabled {
+    color: var(--swmld-admin-status-enabled-text);
+    background: var(--swmld-admin-status-enabled-bg);
+}
+.swmld-admin-card__status--disabled {
+    color: var(--swmld-admin-status-disabled-text);
+    background: var(--swmld-admin-status-disabled-bg);
+}
+.swmld-admin-card__status--setup-required {
+    color: var(--swmld-admin-status-setup-text);
+    background: var(--swmld-admin-status-setup-bg);
+}
+.swmld-admin-card__body { border-top: 1px solid var(--swmld-admin-divider); }
+.swmld-admin-card__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 20px 18px;
+    border-top: 1px solid var(--swmld-admin-divider);
+}
+
+@media screen and (max-width: 782px) {
+    .swmld-admin-card__header {
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        padding: 13px 16px 14px;
+    }
+    .swmld-admin-card__icon { width: 28px; height: 28px; line-height: 28px; }
+    .swmld-admin-card__footer { padding-inline: 16px; }
+}
+
+@media screen and (max-width: 540px) {
+    .swmld-admin-card__header {
+        grid-template-columns: 28px minmax(0, 1fr);
+        row-gap: 8px;
+    }
+    .swmld-admin-card__status {
+        grid-column: 2;
+        max-width: 100%;
+    }
+}
+
+/* 05. Settings rows and native controls */
+.swmld-admin-form-table,
+.swmld-admin-form-table > tbody {
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 0;
+}
+.swmld-admin-form-table > tbody > tr {
+    display: grid;
+    width: 100%;
+    grid-template-columns: var(--swmld-admin-label-column) minmax(0, 1fr);
+    align-items: start;
+}
+.swmld-admin-form-table > tbody > tr + tr { border-top: 1px solid var(--swmld-admin-divider); }
+.swmld-admin-form-table > tbody > tr > th,
+.swmld-admin-form-table > tbody > tr > td {
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
+}
+.swmld-admin-form-table > tbody > tr > th {
+    width: auto;
+    padding: 15px 20px;
+    color: var(--swmld-admin-text);
+    font-weight: 600;
+}
+.swmld-admin-form-table > tbody > tr > td { padding: 12px 20px 12px 0; }
+.swmld-admin-content .description { margin: 4px 0 0; color: var(--swmld-admin-text-muted); line-height: 1.5; font-size: inherit; }
+.swmld-admin-form-table input[type="checkbox"] { border-radius: 3px; }
+.swmld-admin-form-table input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--swmld-admin-accent-hover);
+    outline-offset: 2px;
+}
+@media screen and (max-width: 782px) {
+    .swmld-admin-form-table > tbody > tr { display: block; }
+    .swmld-admin-form-table > tbody > tr > th,
+    .swmld-admin-form-table > tbody > tr > td { width: 100%; padding-inline: 16px; }
+    .swmld-admin-form-table > tbody > tr > th { padding-bottom: 4px; }
+    .swmld-admin-form-table > tbody > tr > td { padding-top: 4px; padding-bottom: 14px; }
+}
+
+/* 06. Primary action */
+.swmld-admin-card__footer .button-primary {
+    min-height: 34px;
+    padding-inline: 16px;
+    border-color: var(--swmld-admin-accent);
+    border-radius: var(--swmld-admin-radius-control);
+    background: var(--swmld-admin-accent);
+    box-shadow: none;
+    white-space: normal;
+}
+.swmld-admin-card__footer .button-primary:hover,
+.swmld-admin-card__footer .button-primary:focus {
+    border-color: var(--swmld-admin-accent-hover);
+    background: var(--swmld-admin-accent-hover);
+}
+.swmld-admin-card__footer .button-primary:focus-visible {
+    outline: 2px solid var(--swmld-admin-accent-hover);
+    outline-offset: 2px;
+}

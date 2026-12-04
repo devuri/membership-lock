@@ -1,107 +1,57 @@
 <?php
 
 use MembershipLock\LockItdown;
+use MembershipLock\Settings;
 
-if ( ! \defined( 'ABSPATH' ) ) {
+if ( ! \defined('ABSPATH')) {
     exit;
 }
 
 
-/**
- * Process the data
- */
-if ( isset( $_POST['submit'] ) ) : // @codingStandardsIgnoreLine
-
-	if ( ! $this->form()->verify_nonce() ) {
-		wp_die( $this->form()->user_feedback( 'error', 'Verification Failed !!!' ) ); // @codingStandardsIgnoreLine
-	}
-
-	$slockdown = absint($this->form()->input_val( 'membership_lockdown' ));
-	sanitize_text_field( $slockdown );
-	if ( ! is_numeric( $slockdown ) ) {
-		wp_die( $this->form()->user_feedback( 'error', 'you need to choose something' ) ); // @codingStandardsIgnoreLine
-	}
-	update_option( 'mlockdown_status', $slockdown );
-
-endif;
-
-/**
- * REST API
- */
-if ( isset( $_POST['submit_rest_api'] ) ) : // @codingStandardsIgnoreLine
-
-  if ( ! $this->form()->verify_nonce()  ) {
-    wp_die($this->form()->user_feedback('Verification Failed !!!' , 'error'));
-  }
-
-  $mlockdown_rest_api = absint( $this->form()->input_val( 'mlockdown_rest_api' ) );
-  if ( ! is_numeric( $mlockdown_rest_api ) ) {
-	  wp_die( $this->form()->user_feedback( 'error', 'you need to choose something' ) ); // @codingStandardsIgnoreLine
-  }
-  update_option( 'mlockdown_rest_api', $mlockdown_rest_api );
-
-endif;
-
-
-/**
- * REST API
- */
-if ( isset( $_POST['submit_basic_auth'] ) ) : // @codingStandardsIgnoreLine
-
-	if ( ! $this->form()->verify_nonce()  ) {
-	    wp_die($this->form()->user_feedback('Verification Failed !!!' , 'error'));
-	}
-
-	// make sure the constants are defined.
-	if ( ! defined('BASIC_AUTH_USER') && ! defined('BASIC_AUTH_PASSWORD') ){
-		echo $this->form()->user_feedback('You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant' , 'error');
-	} else {
-		$basic_auth_lock = absint( $this->form()->input_val( 'basic_auth_lockdown' ) );
-	    if ( ! is_numeric( $basic_auth_lock ) ) {
-	  	  wp_die( $this->form()->user_feedback( 'error', 'you need to choose something' ) ); // @codingStandardsIgnoreLine
-	    }
-	    update_option( 'mlock_basic_auth', $basic_auth_lock );
-	}
-
-endif;
+$notice = $this->process_submission();
+if ('' !== $notice) {
+    ?>
+    <div class="notice notice-error is-dismissible"><p><?php echo esc_html($notice); ?></p></div>
+    <?php
+}
 ?><div class"lockdown">
 		<div class"lockdown-status">
 			<?php
-				echo LockItdown::setup()->get_lock_status( 'Lockdown', 'mlockdown_status' ); // @codingStandardsIgnoreLine
-			?>
+                echo LockItdown::setup()->get_lock_status(__('Lockdown', 'membership-lock'), LockItdown::OPTION_LOCKDOWN);
+?>
 			<br/>
 			<?php
-				echo LockItdown::setup()->get_lock_status( 'Basic Authentication', 'mlock_basic_auth' ); // @codingStandardsIgnoreLine
-			?>
+    echo LockItdown::setup()->get_lock_status(__('Basic Authentication', 'membership-lock'), LockItdown::OPTION_BASIC_AUTH);
+?>
 		</div>
 		<hr/>
-		<strong>Warning:</strong> When Membership Lockdown is turned on, all access to your entire site will be affected.
+		<strong><?php echo esc_html__('Warning:', 'membership-lock'); ?></strong> <?php echo esc_html__('When Membership Lockdown is turned on, all access to your entire site will be affected.', 'membership-lock') . "\n"; ?>
 		<br/>
-		* All content will be locked everywhere.
+		<?php echo esc_html__('* All content will be locked everywhere.', 'membership-lock') . "\n"; ?>
 		<br/>
-		* All data will be locked behind authentication
+		<?php echo esc_html__('* All data will be locked behind authentication', 'membership-lock') . "\n"; ?>
 		<br/>
-		* You can choose to Enable the REST API.
+		<?php echo esc_html__('* You can choose to Enable the REST API.', 'membership-lock') . "\n"; ?>
 
 		<hr/>
-		<strong>Warning:</strong> If you use basic authentication:
-		By checking this box, you ensure that users will need to provide authentication credentials to access the environment. By default, this feature is activated for both development (dev) and debug environments. You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant
+		<strong><?php echo esc_html__('Warning:', 'membership-lock'); ?></strong> <?php echo esc_html__('If you use basic authentication:', 'membership-lock') . "\n"; ?>
+		<?php echo esc_html__('By checking this box, you ensure that users will need to provide authentication credentials to access the environment. By default, this feature is activated for both development (dev) and debug environments. You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant', 'membership-lock') . "\n"; ?>
 </div>
 <hr/>
 <div id="frmwrap" >
 	<form action="" method="POST"	enctype="multipart/form-data">
 		<?php
 
-			if ( get_option( 'mlockdown_status', false ) ) {
-				echo LockItdown::setup()->rest_api_button(); // @codingStandardsIgnoreLine.
-			}
+if (Settings::enabled(Settings::LOCKDOWN)) {
+    echo LockItdown::setup()->rest_api_button();
+}
 
-			// LOCKDOWN submit button.
-			echo LockItdown::setup()->lock_button(); // @codingStandardsIgnoreLine
-			echo LockItdown::setup()->basic_auth_button(); // @codingStandardsIgnoreLine
+            // LOCKDOWN submit button.
+echo LockItdown::setup()->lock_button();
+echo LockItdown::setup()->basic_auth_button();
 
-			// nonce_field.
-		    $this->form()->nonce();
-		?>
+// nonce_field.
+$this->form()->nonce('_swa_page_wpnonce', \MembershipLock\Admin\MembershipAdmin::NONCE_ACTION);
+?>
 	</form>
 </div><!--frmwrap-->

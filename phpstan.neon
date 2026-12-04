@@ -1,0 +1,10 @@
+includes:
+    - tools/vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+    level: 6
+    phpVersion: 80100
+    paths:
+        - src
+        - membership-lockdown.php
+        - uninstall.php
+    tmpDir: tools/cache/phpstan
