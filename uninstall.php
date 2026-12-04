@@ -21,5 +21,5 @@ if ( ! \defined('WP_UNINSTALL_PLUGIN')) {
 require_once __DIR__ . '/src/Settings.php';
 \MembershipLock\Settings::delete_all();
 
-// clear the cache.
+// clear the cache
 wp_cache_flush();
