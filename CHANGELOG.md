@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.5](https://github.com/devuri/wp-membership-lock/compare/3.0.4...3.0.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* bump tested up to version ([da8418c](https://github.com/devuri/wp-membership-lock/commit/da8418ca8fafbc71bb6c5666ad607dce1e7cf1ef))
+* bump tested up to version ([a8c88ba](https://github.com/devuri/wp-membership-lock/commit/a8c88baaecfc2d80adb3558fcb22c893aaeb2037))
+
 ## [3.0.4](https://github.com/devuri/wp-membership-lock/compare/3.0.3...3.0.4) (2026-12-04)
 
 
