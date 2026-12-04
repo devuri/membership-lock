@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MembershipLock\Settings;
 
+use MembershipLock\Settings;
+
 /**
  * Custom settings class for WordPress.
  */
@@ -71,9 +73,9 @@ class Register
     public function render_settings($val): void
     {
         ?>
-		<input type="checkbox" id="<?php echo esc_attr($this->setting_name); ?>" name="<?php echo esc_attr($this->setting_name); ?>" value="1" <?php checked(get_option($this->setting_name), 1); ?> />
+		<input type="checkbox" id="<?php echo esc_attr($this->setting_name); ?>" name="<?php echo esc_attr($this->setting_name); ?>" value="1" <?php checked(Settings::read($this->setting_name), 1); ?> />
 		<span class="description"><?php echo esc_html($val['description']); ?></span>
-		<p class="description"><?php echo esc_html__('Ask visitors for a separate username and password. Set the BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant in wp-config.php.', 'membership-lock'); ?></p>
+		<p class="description"><?php echo esc_html__('Ask visitors for a separate username and password. Set these in wp-config.php.', 'membership-lock'); ?></p>
 		<?php
     }
 }

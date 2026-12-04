@@ -17,10 +17,9 @@ if ( ! \defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-// Delete the plugin options
-delete_option('mlockdown_status');
-delete_option('mlock_basic_auth');
-delete_option('mlockdown_rest_api');
+// Load only the option owner; uninstall must not boot the plugin.
+require_once __DIR__ . '/src/Settings.php';
+\MembershipLock\Settings::delete_all();
 
 // clear the cache.
 wp_cache_flush();

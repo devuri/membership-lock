@@ -4,7 +4,7 @@
  * Plugin Name:       Membership Lock
  * Plugin URI:        https://github.com/devuri/wp-membership-lock
  * Description:       Membership Lock down lets you easily lock all post content including attached images, video, docs, and everything else.
- * Version:           2.5.1
+ * Version:           2.5.3
  * Requires at least: 6.0
  * Requires PHP:      8.1
  * Author:            uriel
@@ -23,7 +23,7 @@ use MembershipLock\Admin\SettingsPage;
 use MembershipLock\BasicAuth;
 use MembershipLock\LockItdown;
 
-define('SWMLD_VERSION', '2.5.1');
+define('SWMLD_VERSION', '2.5.3');
 define('SWMLD_DIR', dirname(__FILE__));
 define('SWMLD_URL', plugins_url('/', __FILE__));
 

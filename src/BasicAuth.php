@@ -28,6 +28,12 @@ use MembershipLock\Settings\Register;
  */
 class BasicAuth
 {
+    public const CREDENTIALS_CONFIGURED = 'configured';
+    public const CREDENTIALS_MISSING = 'missing';
+    public const CREDENTIALS_INVALID = 'invalid';
+    private const USERNAME_CONSTANT = 'BASIC_AUTH_USER';
+    private const PASSWORD_CONSTANT = 'BASIC_AUTH_PASSWORD';
+
     /**
      * @var mixed Configured credential, or null when absent.
      */
@@ -108,16 +114,17 @@ class BasicAuth
             return;
         }
 
-        if ($this->username && $this->user_password) {
+        $credential_state = self::credential_state($this->username, $this->user_password);
+        if (self::CREDENTIALS_MISSING !== $credential_state) {
             header('Cache-Control: no-cache, must-revalidate, max-age=0');
 
             // Credentials are opaque: text sanitization would change valid passwords.
             $user = $_SERVER['PHP_AUTH_USER'] ?? null;
             $password = $_SERVER['PHP_AUTH_PW'] ?? null;
-            $authenticated = \is_string($user) && \is_string($password)
-                && \is_string($this->username) && \is_string($this->user_password)
-                && hash_equals($this->username, $user)
-                && hash_equals($this->user_password, $password);
+            $authenticated = self::CREDENTIALS_CONFIGURED === $credential_state
+                && \is_string($user) && \is_string($password)
+                && hash_equals((string) $this->username, $user)
+                && hash_equals((string) $this->user_password, $password);
 
             if ( ! $authenticated) {
                 // HTTP quoted-string syntax is different from HTML escaping.
@@ -132,6 +139,22 @@ class BasicAuth
     }
 
     /**
+     * Report configuration state without exposing credentials or testing access.
+     */
+    public static function configuration_status(): string
+    {
+        return self::credential_state(self::get_auth('username'), self::get_auth('password'));
+    }
+
+    /**
+     * Whether either configuration constant exists; preserves the legacy save restriction.
+     */
+    public static function has_any_credential_constant(): bool
+    {
+        return \defined(self::USERNAME_CONSTANT) || \defined(self::PASSWORD_CONSTANT);
+    }
+
+    /**
      * Retrieve the configured credential without changing its value.
      *
      * @param string $auth Credential selector.
@@ -140,11 +163,11 @@ class BasicAuth
      */
     protected static function get_auth($auth)
     {
-        if (\defined('BASIC_AUTH_USER') && 'username' === $auth) {
-            return BASIC_AUTH_USER;
+        if ('username' === $auth && \defined(self::USERNAME_CONSTANT)) {
+            return \constant(self::USERNAME_CONSTANT);
         }
-        if (\defined('BASIC_AUTH_PASSWORD') && 'password' === $auth) {
-            return BASIC_AUTH_PASSWORD;
+        if ('password' === $auth && \defined(self::PASSWORD_CONSTANT)) {
+            return \constant(self::PASSWORD_CONSTANT);
         }
 
         return null;
@@ -209,8 +232,23 @@ class BasicAuth
 
         $this->username      = static::get_auth('username');
         $this->user_password = static::get_auth('password');
-        $this->auth_option   = (bool) get_option($this->option_name);
+        $this->auth_option   = (bool) Settings::read($this->option_name);
         $this->web_app       = get_option('blogname');
         $this->configuration_loaded = true;
+    }
+
+    /**
+     * Distinguish falsey configuration from truthy values of unsupported types.
+     */
+    private static function credential_state(mixed $user, mixed $password): string
+    {
+        // Preserve the historical bypass when either credential is falsey.
+        if ( ! $user || ! $password) {
+            return self::CREDENTIALS_MISSING;
+        }
+
+        return \is_string($user) && \is_string($password)
+            ? self::CREDENTIALS_CONFIGURED
+            : self::CREDENTIALS_INVALID;
     }
 }

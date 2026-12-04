@@ -1,4 +1,8 @@
 <?php
+/**
+ * @var list<array{label: string, url: string}> $links
+ * @var string                                  $version
+ */
 if ( ! \defined('ABSPATH')) {
     exit;
 }
@@ -8,7 +12,7 @@ if ( ! \defined('ABSPATH')) {
         <div class="swmld-admin-brand">
             <span class="swmld-admin-brand__icon dashicons dashicons-lock" aria-hidden="true"></span>
             <strong class="swmld-admin-brand__name"><?php echo esc_html__('Membership Lock', 'membership-lock'); ?></strong>
-            <span class="swmld-admin-brand__version"><?php echo esc_html('v' . SWMLD_VERSION); ?></span>
+            <span class="swmld-admin-brand__version"><?php echo esc_html($version); ?></span>
         </div>
         <nav class="swmld-admin-nav" aria-label="<?php echo esc_attr__('Plugin links', 'membership-lock'); ?>">
             <?php foreach ($links as $link) { ?>

@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace MembershipLock\Admin;
 
-use MembershipLock\LockItdown;
+use MembershipLock\BasicAuth;
+use MembershipLock\Settings;
 
 /** Owns the plugin's settings screen and its single submission contract. */
 final class SettingsPage
 {
-    private const PAGE_SLUG = 'mls-membeship-lockdown';
-    private const CAPABILITY = 'manage_options';
-    private const SAVE_ACTION = 'swmld_save_settings';
+    public const MENU_PREFIX = 'mls';
+    public const MENU_NAME = 'membeship-lockdown';
+    public const PAGE_SLUG = self::MENU_PREFIX . '-' . self::MENU_NAME;
+    public const CAPABILITY = 'manage_options';
+    public const SAVE_ACTION = 'swmld_save_settings';
     private const NONCE_FIELD = 'swmld_settings_nonce';
+    private const RESULT_QUERY = 'swmld_result';
+    private const RESULT_SAVED = 'saved';
+    private const RESULT_CREDENTIALS = 'credentials';
+    private const RESULT_WRITE_FAILED = 'write_failed';
     private const HEADER_URLS = [
         'about' => 'https://github.com/devuri/wp-membership-lock',
         'changelog' => '#',
@@ -96,6 +103,7 @@ final class SettingsPage
             ['label' => __('Changelog', 'membership-lock'), 'url' => self::HEADER_URLS['changelog']],
             ['label' => __('Support', 'membership-lock'), 'url' => self::HEADER_URLS['support']],
         ];
+        $version = 'v' . SWMLD_VERSION;
         require __DIR__ . '/views/header.admin.php';
     }
 
@@ -108,6 +116,9 @@ final class SettingsPage
             wp_die(esc_html__('You do not have permission to view these settings.', 'membership-lock'));
         }
         $sections = $this->sections();
+        $form_url = admin_url('admin-post.php');
+        $save_action = self::SAVE_ACTION;
+        $nonce_field = self::NONCE_FIELD;
         require __DIR__ . '/views/settings.admin.php';
     }
 
@@ -119,15 +130,15 @@ final class SettingsPage
         if ( ! current_user_can(self::CAPABILITY)) {
             return;
         }
-        $raw = $_GET['swmld_result'] ?? null;
+        $raw = $_GET[self::RESULT_QUERY] ?? null;
         $result = \is_string($raw) ? wp_unslash($raw) : '';
         if (sanitize_key($result) !== $result) {
             return;
         }
         $messages = [
-            'saved' => ['success', __('Settings saved.', 'membership-lock')],
-            'credentials' => ['error', __('Set a username and password for Basic Authentication, then save your changes again. Your changes were not saved.', 'membership-lock')],
-            'write_failed' => ['error', __('Not all settings could be saved. Check the settings below and try again.', 'membership-lock')],
+            self::RESULT_SAVED => ['success', __('Settings saved.', 'membership-lock')],
+            self::RESULT_CREDENTIALS => ['error', __('Set a username and password for Basic Authentication, then save your changes again. Your changes were not saved.', 'membership-lock')],
+            self::RESULT_WRITE_FAILED => ['error', __('Not all settings could be saved. Check the settings below and try again.', 'membership-lock')],
         ];
         if ( ! isset($messages[$result])) {
             return;
@@ -155,75 +166,124 @@ final class SettingsPage
             wp_die(esc_html__('This form could not be verified. Return to the settings page and try again.', 'membership-lock'));
         }
         $updates = [];
-        foreach ([LockItdown::OPTION_LOCKDOWN, LockItdown::OPTION_REST_API, LockItdown::OPTION_BASIC_AUTH] as $key) {
-            $value = $_POST[$key] ?? null;
-            if ( ! \is_string($value)) {
-                wp_die(esc_html__('Some settings are invalid. Return to the settings page and try again.', 'membership-lock'));
-            }
-            $value = wp_unslash($value);
-            if ( ! \in_array($value, ['0', '1'], true) || sanitize_text_field($value) !== $value) {
+        foreach (Settings::keys() as $key) {
+            $value = Settings::parse_submitted_value($_POST[$key] ?? null);
+            if (null === $value) {
                 wp_die(esc_html__('Some settings are invalid. Return to the settings page and try again.', 'membership-lock'));
             }
             // Preserve legacy values when their effective on/off state is unchanged.
-            if ((bool) get_option($key, false) !== (bool) $value) {
-                $updates[$key] = (int) $value;
+            if (Settings::enabled($key) !== (bool) $value) {
+                $updates[$key] = $value;
             }
         }
         // Retain the old form's both-constants-absent restriction until D7 is resolved.
-        if (isset($updates[LockItdown::OPTION_BASIC_AUTH]) && ! \defined('BASIC_AUTH_USER') && ! \defined('BASIC_AUTH_PASSWORD')) {
-            $this->redirect('credentials');
+        if (isset($updates[Settings::BASIC_AUTH]) && ! BasicAuth::has_any_credential_constant()) {
+            $this->redirect(self::RESULT_CREDENTIALS);
         }
         $failed = false;
         foreach ($updates as $key => $value) {
-            update_option($key, $value);
-            if ((bool) get_option($key, false) !== (bool) $value) {
+            Settings::write($key, $value);
+            if (Settings::enabled($key) !== (bool) $value) {
                 $failed = true;
             }
         }
-        $this->redirect($failed ? 'write_failed' : 'saved');
+        $this->redirect($failed ? self::RESULT_WRITE_FAILED : self::RESULT_SAVED);
     }
 
     /**
-     * @return list<array{id:string,title:string,description:string,icon:string,fields:list<array{key:string,label:string,choice:string,help:string}>,save:bool}>
+     * Prepare card and field data for the view. Settings owns keys and saved state.
+     *
+     * @return list<array{
+     *     id: string, title: string, description: string, icon: string,
+     *     fields: list<array{key: string, label: string, choice: string, help: string, checked: bool}>,
+     *     status: array{state: string, label: string},
+     *     credential_status: string|null, save: bool
+     * }>
      */
     private function sections(): array
     {
+        $fields = [
+            Settings::LOCKDOWN => [
+                'label' => __('Site access', 'membership-lock'),
+                'choice' => __('Enable membership lockdown', 'membership-lock'),
+                'help' => __('Require visitors to sign in to view posts and pages.', 'membership-lock'),
+            ],
+            Settings::REST_API => [
+                'label' => __('REST API access', 'membership-lock'),
+                'choice' => __('Allow REST API requests', 'membership-lock'),
+                'help' => __('Allow apps and integrations to use the WordPress REST API while membership lockdown is on.', 'membership-lock'),
+            ],
+            Settings::BASIC_AUTH => [
+                'label' => __('Password protection', 'membership-lock'),
+                'choice' => __('Enable Basic Authentication', 'membership-lock'),
+                'help' => __('Ask visitors for a separate username and password.', 'membership-lock'),
+            ],
+        ];
+        $keys = Settings::keys();
+        if (array_keys($fields) !== $keys) {
+            throw new \LogicException('The settings view must define every owned option in form order.');
+        }
+        foreach ($keys as $key) {
+            $fields[$key]['key'] = $key;
+            $fields[$key]['checked'] = Settings::enabled($key);
+        }
+
+        $credential_state = BasicAuth::configuration_status();
+
         return [
             [
-                'id' => 'membership', 'title' => __('Membership lockdown', 'membership-lock'),
+                'id' => 'membership',
+                'title' => __('Membership lockdown', 'membership-lock'),
                 'description' => __('Make your website private to signed-in members.', 'membership-lock'),
-                'icon' => 'dashicons-shield', 'save' => false,
-                'fields' => [
-                    ['key' => LockItdown::OPTION_LOCKDOWN, 'label' => __('Site access', 'membership-lock'), 'choice' => __('Enable membership lockdown', 'membership-lock'), 'help' => __('Require visitors to sign in to view posts and pages.', 'membership-lock')],
-                    ['key' => LockItdown::OPTION_REST_API, 'label' => __('REST API access', 'membership-lock'), 'choice' => __('Allow REST API requests', 'membership-lock'), 'help' => __('Allow apps and integrations to use the WordPress REST API while membership lockdown is on.', 'membership-lock')],
-                ],
+                'icon' => 'dashicons-shield',
+                'fields' => [$fields[Settings::LOCKDOWN], $fields[Settings::REST_API]],
+                'status' => $this->protection_status($fields[Settings::LOCKDOWN]['checked']),
+                'credential_status' => null,
+                'save' => false,
             ],
             [
-                'id' => 'basic-auth', 'title' => __('Basic Authentication', 'membership-lock'),
+                'id' => 'basic-auth',
+                'title' => __('Basic Authentication', 'membership-lock'),
                 'description' => __('Add a separate username and password prompt for visitors.', 'membership-lock'),
-                'icon' => 'dashicons-admin-network', 'save' => true,
-                'fields' => [
-                    ['key' => LockItdown::OPTION_BASIC_AUTH, 'label' => __('Password protection', 'membership-lock'), 'choice' => __('Enable Basic Authentication', 'membership-lock'), 'help' => __('Ask visitors for a separate username and password.', 'membership-lock')],
-                ],
+                'icon' => 'dashicons-admin-network',
+                'fields' => [$fields[Settings::BASIC_AUTH]],
+                'status' => $this->protection_status(
+                    $fields[Settings::BASIC_AUTH]['checked'],
+                    BasicAuth::CREDENTIALS_CONFIGURED === $credential_state
+                ),
+                'credential_status' => $this->credential_status($credential_state),
+                'save' => true,
             ],
         ];
     }
 
     /**
-     * @return string Configuration presence only, not a live authentication test.
+     * Describe the saved setting, not unsaved form edits or a live access test.
+     *
+     * @return array{state: string, label: string}
      */
-    private function credential_status(): string
+    private function protection_status(bool $enabled, bool $configured = true): array
     {
-        $user = \defined('BASIC_AUTH_USER') ? BASIC_AUTH_USER : null;
-        $password = \defined('BASIC_AUTH_PASSWORD') ? BASIC_AUTH_PASSWORD : null;
-        if (\is_string($user) && \is_string($password) && $user && $password) {
-            return __('Username and password set.', 'membership-lock');
+        if ( ! $enabled) {
+            return ['state' => 'disabled', 'label' => __('Disabled', 'membership-lock')];
         }
-        if ( ! $user || ! $password) {
-            return __('Setup required to activate Basic Authentication.', 'membership-lock');
+        if ( ! $configured) {
+            return ['state' => 'setup-required', 'label' => __('Setup required', 'membership-lock')];
         }
 
-        return __('Update the username and password to use Basic Authentication.', 'membership-lock');
+        return ['state' => 'enabled', 'label' => __('Enabled', 'membership-lock')];
+    }
+
+    /**
+     * Map the authentication owner's configuration state to administrator-facing copy.
+     */
+    private function credential_status(string $credential_state): string
+    {
+        return match ($credential_state) {
+            BasicAuth::CREDENTIALS_CONFIGURED => __('Username and password set.', 'membership-lock'),
+            BasicAuth::CREDENTIALS_MISSING => __('Setup required to activate Basic Authentication.', 'membership-lock'),
+            BasicAuth::CREDENTIALS_INVALID => __('Update the username and password to use Basic Authentication.', 'membership-lock'),
+        };
     }
 
     /**
@@ -231,7 +291,7 @@ final class SettingsPage
      */
     private function redirect(string $result): void
     {
-        wp_safe_redirect(add_query_arg(['page' => self::PAGE_SLUG, 'swmld_result' => $result], admin_url('admin.php')));
+        wp_safe_redirect(add_query_arg(['page' => self::PAGE_SLUG, self::RESULT_QUERY => $result], admin_url('admin.php')));
         exit;
     }
 }

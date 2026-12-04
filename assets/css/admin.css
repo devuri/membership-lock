@@ -29,6 +29,12 @@
     --swmld-admin-danger-hover: #b32d2e;
     --swmld-admin-danger-border: #ef5a5c;
     --swmld-admin-danger-soft: #fff6f6;
+    --swmld-admin-status-enabled-text: #167344;
+    --swmld-admin-status-enabled-bg: #e7f5ec;
+    --swmld-admin-status-disabled-text: #b32d2e;
+    --swmld-admin-status-disabled-bg: #fce8e8;
+    --swmld-admin-status-setup-text: #805b00;
+    --swmld-admin-status-setup-bg: #fff3cd;
     --swmld-admin-success-border: #b8dfc8;
     --swmld-admin-success-soft: #f0fbf4;
     --swmld-admin-text-size-meta: 11px;
@@ -196,7 +202,7 @@
 }
 .swmld-admin-card__header {
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-columns: 30px minmax(0, 1fr) auto;
     gap: 12px;
     align-items: start;
     padding: 15px 20px 14px;
@@ -214,6 +220,30 @@
     color: var(--swmld-admin-text-muted);
     line-height: 1.5;
 }
+.swmld-admin-card__status {
+    justify-self: start;
+    align-self: center;
+    max-width: 12rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: var(--swmld-admin-text-size-compact);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.swmld-admin-card__status--enabled {
+    color: var(--swmld-admin-status-enabled-text);
+    background: var(--swmld-admin-status-enabled-bg);
+}
+.swmld-admin-card__status--disabled {
+    color: var(--swmld-admin-status-disabled-text);
+    background: var(--swmld-admin-status-disabled-bg);
+}
+.swmld-admin-card__status--setup-required {
+    color: var(--swmld-admin-status-setup-text);
+    background: var(--swmld-admin-status-setup-bg);
+}
 .swmld-admin-card__body { border-top: 1px solid var(--swmld-admin-divider); }
 .swmld-admin-card__footer {
     display: flex;
@@ -224,11 +254,22 @@
 
 @media screen and (max-width: 782px) {
     .swmld-admin-card__header {
-        grid-template-columns: 28px minmax(0, 1fr);
+        grid-template-columns: 28px minmax(0, 1fr) auto;
         padding: 13px 16px 14px;
     }
     .swmld-admin-card__icon { width: 28px; height: 28px; line-height: 28px; }
     .swmld-admin-card__footer { padding-inline: 16px; }
+}
+
+@media screen and (max-width: 540px) {
+    .swmld-admin-card__header {
+        grid-template-columns: 28px minmax(0, 1fr);
+        row-gap: 8px;
+    }
+    .swmld-admin-card__status {
+        grid-column: 2;
+        max-width: 100%;
+    }
 }
 
 /* 05. Settings rows and native controls */

@@ -17,12 +17,13 @@ declare(strict_types=1);
 
 namespace MembershipLock\Admin;
 
-use MembershipLock\LockItdown;
+use MembershipLock\BasicAuth;
+use MembershipLock\Settings;
 use MembershipLock\WPAdminPage\AdminPage;
 
 final class MembershipAdmin extends AdminPage
 {
-    public const NONCE_ACTION = 'swmld_save_settings';
+    public const NONCE_ACTION = SettingsPage::SAVE_ACTION;
 
     /**
      * Construct and register the existing admin page.
@@ -45,9 +46,9 @@ final class MembershipAdmin extends AdminPage
     public function process_submission(): string
     {
         $fields = [
-            'submit' => ['membership_lockdown', LockItdown::OPTION_LOCKDOWN],
-            'submit_rest_api' => ['mlockdown_rest_api', LockItdown::OPTION_REST_API],
-            'submit_basic_auth' => ['basic_auth_lockdown', LockItdown::OPTION_BASIC_AUTH],
+            'submit' => ['membership_lockdown', Settings::LOCKDOWN],
+            'submit_rest_api' => [Settings::REST_API, Settings::REST_API],
+            'submit_basic_auth' => ['basic_auth_lockdown', Settings::BASIC_AUTH],
         ];
         $updates = [];
         $notice = '';
@@ -56,29 +57,28 @@ final class MembershipAdmin extends AdminPage
             if ( ! isset($_POST[$submit])) {
                 continue;
             }
-            if ( ! current_user_can('manage_options') || ! $this->form()->verify_nonce('_swa_page_wpnonce', self::NONCE_ACTION)) {
+            if ( ! current_user_can(SettingsPage::CAPABILITY) || ! $this->form()->verify_nonce('_swa_page_wpnonce', self::NONCE_ACTION)) {
                 wp_die(esc_html__('Verification failed.', 'membership-lock'));
             }
             if ( ! \is_string($_POST[$submit]) || ! isset($_POST[$field]) || ! \is_string($_POST[$field])) {
                 wp_die(esc_html__('Invalid setting value.', 'membership-lock'));
             }
-            $value = wp_unslash($_POST[$field]);
-            // Only the two values actually emitted by the legacy buttons are valid.
-            if ( ! \in_array($value, ['0', '1'], true) || sanitize_text_field($value) !== $value) {
+            $value = Settings::parse_submitted_value($_POST[$field]);
+            if (null === $value) {
                 wp_die(esc_html__('Invalid setting value.', 'membership-lock'));
             }
             // Preserve the existing missing-credentials policy pending decision D7.
-            if ('submit_basic_auth' === $submit && ! \defined('BASIC_AUTH_USER') && ! \defined('BASIC_AUTH_PASSWORD')) {
+            if ('submit_basic_auth' === $submit && ! BasicAuth::has_any_credential_constant()) {
                 $notice = __('You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant', 'membership-lock');
 
                 continue;
             }
-            $updates[$option] = (int) $value;
+            $updates[$option] = $value;
         }
 
         // Validate the entire submission before changing any protection flags.
         foreach ($updates as $option => $value) {
-            update_option($option, $value);
+            Settings::write($option, $value);
         }
 
         return $notice;
@@ -94,12 +94,12 @@ final class MembershipAdmin extends AdminPage
         $menu = [];
         $menu['page_title']   = 'Membership Lockdown';
         $menu['menu_title']   = 'Lockdown';
-        $menu['capability']   = 'manage_options';
-        $menu['menu_slug']    = 'membeship-lockdown';
+        $menu['capability']   = SettingsPage::CAPABILITY;
+        $menu['menu_slug']    = SettingsPage::MENU_NAME;
         $menu['function']     = 'memlockdown_callback';
         $menu['icon_url']     = 'dashicons-lock';
         $menu['position']     = null;
-        $menu['prefix']       = 'mls';
+        $menu['prefix']       = SettingsPage::MENU_PREFIX;
         $menu['plugin_path']  = plugin_dir_path(__FILE__);
 
         return $menu;

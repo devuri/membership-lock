@@ -1417,6 +1417,7 @@ class ComposerStaticInit78b2fc3ed8d44f0dd86ca5d881dc3ce2
         'MembershipLock\\Admin\\SettingsPage' => __DIR__ . '/../..' . '/src/Admin/SettingsPage.php',
         'MembershipLock\\BasicAuth' => __DIR__ . '/../..' . '/src/BasicAuth.php',
         'MembershipLock\\LockItdown' => __DIR__ . '/../..' . '/src/LockItdown.php',
+        'MembershipLock\\Settings' => __DIR__ . '/../..' . '/src/Settings.php',
         'MembershipLock\\Settings\\Register' => __DIR__ . '/../..' . '/src/Settings/Register.php',
         'MembershipLock\\Tests\\Unit\\StarterTest' => __DIR__ . '/../..' . '/tests/Unit/StarterTest.php',
         'MembershipLock\\WPAdminPage\\AdminPage' => __DIR__ . '/../..' . '/src/WPAdminPage/AdminPage.php',

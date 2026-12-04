@@ -26,9 +26,9 @@ use WP_Rewrite;
  */
 final class LockItdown
 {
-    public const OPTION_LOCKDOWN = 'mlockdown_status';
-    public const OPTION_BASIC_AUTH = 'mlock_basic_auth';
-    public const OPTION_REST_API = 'mlockdown_rest_api';
+    public const OPTION_LOCKDOWN = Settings::LOCKDOWN;
+    public const OPTION_BASIC_AUTH = Settings::BASIC_AUTH;
+    public const OPTION_REST_API = Settings::REST_API;
 
     private static ?self $instance = null;
 
@@ -61,8 +61,8 @@ final class LockItdown
     public static function activate(): void
     {
         // Preserve the existing activation behavior until D4 is explicitly resolved.
-        update_option(self::OPTION_LOCKDOWN, 0);
-        update_option(self::OPTION_BASIC_AUTH, 0);
+        Settings::write(Settings::LOCKDOWN, 0);
+        Settings::write(Settings::BASIC_AUTH, 0);
     }
 
     /**
@@ -132,7 +132,7 @@ final class LockItdown
      */
     public function disable_rest_api()
     {
-        if (get_option(self::OPTION_REST_API, false)) {
+        if (Settings::enabled(Settings::REST_API)) {
             return true;
         }
 
@@ -178,7 +178,7 @@ final class LockItdown
      */
     public function lockdown()
     {
-        return get_option(self::OPTION_LOCKDOWN);
+        return Settings::read(Settings::LOCKDOWN);
     }
 
     /**
@@ -188,7 +188,7 @@ final class LockItdown
      */
     public static function basic_auth_lock()
     {
-        return get_option(self::OPTION_BASIC_AUTH);
+        return Settings::read(Settings::BASIC_AUTH);
     }
 
     /**
@@ -201,7 +201,7 @@ final class LockItdown
      */
     public function get_lock_status($lock, $status)
     {
-        return esc_html__('Status: ', 'membership-lock') . self::status($lock, get_option($status, false));
+        return esc_html__('Status: ', 'membership-lock') . self::status($lock, Settings::read($status, false));
     }
 
     /**
@@ -211,13 +211,13 @@ final class LockItdown
      */
     public function rest_api_button()
     {
-        if (get_option(self::OPTION_REST_API, false)) {
-            $button = '<input type="hidden" id="mlockdown_rest_api" name="mlockdown_rest_api" value="0">';
+        if (Settings::enabled(Settings::REST_API)) {
+            $button = '<input type="hidden" id="' . Settings::REST_API . '" name="' . Settings::REST_API . '" value="0">';
             $button .= get_submit_button(__('Disable REST API', 'membership-lock'), 'primary', 'submit_rest_api');
 
             return $button;
         }
-        $button = '<input type="hidden" id="mlockdown_rest_api" name="mlockdown_rest_api" value="1">';
+        $button = '<input type="hidden" id="' . Settings::REST_API . '" name="' . Settings::REST_API . '" value="1">';
         $button .= get_submit_button(__('Enable REST API', 'membership-lock'), '', 'submit_rest_api');
 
         return $button;

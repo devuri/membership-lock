@@ -1,6 +1,7 @@
 <?php
 
 use MembershipLock\LockItdown;
+use MembershipLock\Settings;
 
 if ( ! \defined('ABSPATH')) {
     exit;
@@ -41,7 +42,7 @@ if ('' !== $notice) {
 	<form action="" method="POST"	enctype="multipart/form-data">
 		<?php
 
-if (get_option(LockItdown::OPTION_LOCKDOWN, false)) {
+if (Settings::enabled(Settings::LOCKDOWN)) {
     echo LockItdown::setup()->rest_api_button();
 }
 
