@@ -12,7 +12,7 @@ jobs:
       - name: Deploy Release 🟢
         uses: devuri/plugin-release-deploy-action@main
         with:
-          php-version: '7.4'
+          php-version: '8.1'
           node-version: '16'
           plugin-slug: 'membership-lock' # WordPress.org plugin slug
           build-dir: './build/trunk/'
