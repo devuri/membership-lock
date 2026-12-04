@@ -33,6 +33,9 @@ jobs:
       - name: Build plugin
         run: composer zipit
 
+      - name: Install SVN
+        run: sudo apt-get install -y subversion
+
       - name: Deploy to WordPress.org
         run: bash ./bin/deploy.sh
         env:
