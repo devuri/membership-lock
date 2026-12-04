@@ -7,12 +7,9 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
-    'MembershipLock\\Admin\\MembershipAdmin' => $baseDir . '/src/Admin/MembershipAdmin.php',
     'MembershipLock\\Admin\\SettingsPage' => $baseDir . '/src/Admin/SettingsPage.php',
     'MembershipLock\\BasicAuth' => $baseDir . '/src/BasicAuth.php',
     'MembershipLock\\LockItdown' => $baseDir . '/src/LockItdown.php',
     'MembershipLock\\Settings' => $baseDir . '/src/Settings.php',
     'MembershipLock\\Settings\\Register' => $baseDir . '/src/Settings/Register.php',
-    'MembershipLock\\WPAdminPage\\AdminPage' => $baseDir . '/src/WPAdminPage/AdminPage.php',
-    'MembershipLock\\WPAdminPage\\FormHelper' => $baseDir . '/src/WPAdminPage/FormHelper.php',
 );

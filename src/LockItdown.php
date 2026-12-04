@@ -20,7 +20,7 @@ namespace MembershipLock;
 use WP_Rewrite;
 
 /**
- * Coordinates membership lockdown and its existing admin presentation helpers.
+ * Coordinates membership lockdown.
  *
  * @since 1.0
  */
@@ -189,108 +189,5 @@ final class LockItdown
     public static function basic_auth_lock()
     {
         return Settings::read(Settings::BASIC_AUTH);
-    }
-
-    /**
-     * Build the existing status label for an option.
-     *
-     * @param string $lock   Display name.
-     * @param string $status Option key.
-     *
-     * @return string HTML with escaped label text.
-     */
-    public function get_lock_status($lock, $status)
-    {
-        return esc_html__('Status: ', 'membership-lock') . self::status($lock, Settings::read($status, false));
-    }
-
-    /**
-     * The REST API button.
-     *
-     * @return string button
-     */
-    public function rest_api_button()
-    {
-        if (Settings::enabled(Settings::REST_API)) {
-            $button = '<input type="hidden" id="' . Settings::REST_API . '" name="' . Settings::REST_API . '" value="0">';
-            $button .= get_submit_button(__('Disable REST API', 'membership-lock'), 'primary', 'submit_rest_api');
-
-            return $button;
-        }
-        $button = '<input type="hidden" id="' . Settings::REST_API . '" name="' . Settings::REST_API . '" value="1">';
-        $button .= get_submit_button(__('Enable REST API', 'membership-lock'), '', 'submit_rest_api');
-
-        return $button;
-    }
-
-    /**
-     * The lock button.
-     *
-     * @return string button
-     */
-    public function lock_button()
-    {
-        if ($this->lockdown()) {
-            $button = '<input type="hidden" id="membership_lockdown" name="membership_lockdown" value="0">';
-            $button .= get_submit_button(__('Deactivate', 'membership-lock'), 'browser button-hero');
-
-            return $button;
-        }
-        $button = '<input type="hidden" id="membership_lockdown" name="membership_lockdown" value="1">';
-        $button .= get_submit_button(__('Activate', 'membership-lock'), 'button-primary button-hero');
-
-        return $button;
-    }
-
-    /**
-     * The lock button.
-     *
-     * @return string button
-     */
-    public function basic_auth_button()
-    {
-        if (self::basic_auth_lock()) {
-            $button = '<input type="hidden" id="basic_auth_lockdown" name="basic_auth_lockdown" value="0">';
-            $button .= get_submit_button(__('Deactivate Basic Authentication', 'membership-lock'), '', 'submit_basic_auth');
-
-            return $button;
-        }
-        $button = '<input type="hidden" id="basic_auth_lockdown" name="basic_auth_lockdown" value="1">';
-        $button .= get_submit_button(__('Activate Basic Authentication', 'membership-lock'), 'button-primary button-hero', 'submit_basic_auth');
-
-        return $button;
-    }
-
-    /**
-     * Get the Lockdown status ON/OFF.
-     *
-     * @param mixed $lock
-     * @param mixed $status
-     *
-     * @return string
-     */
-    protected static function status($lock, $status)
-    {
-        if ($status) {
-            return '<span style="
-	        text-align: center;
-	        border: solid 2px #02af07;
-	        color: #02af07;
-	        width: 100px;
-	        font-weight: 600;
-	        text-transform: capitalize;
-	        padding-left: 8px;
-	        padding-right: 8px;" class="lockdown status-on">' . esc_html(strtoupper((string) $lock)) . ' ' . esc_html__('enabled', 'membership-lock') . '</span>';
-        }
-
-        return '<span style="
-	        text-align: center;
-	        border: solid 2px #af0202;
-	        color: #af0202;
-	        width: 100px;
-	        font-weight: 600;
-	        text-transform: capitalize;
-	        padding-left: 8px;
-	        padding-right: 8px;" class="lockdown status-on">' . esc_html(strtoupper((string) $lock)) . ' ' . esc_html__('disabled', 'membership-lock') . '</span>';
     }
 }
