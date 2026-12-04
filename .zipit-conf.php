@@ -7,7 +7,7 @@ return [
 	    'LICENSE',
 	    'membership-lockdown.php',
 	    'uninstall.php',
-        'asset',
+        'assets',
         'src',
         'vendor',
     ],
