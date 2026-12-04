@@ -14,16 +14,16 @@ class Register
      *
      * @param string $setting_name The name of the setting.
      */
-    public function __construct( $setting_name )
+    public function __construct($setting_name)
     {
         $this->setting_name = $setting_name;
-        add_action( 'admin_init', [ $this, 'register_settings' ] );
+        add_action('admin_init', [ $this, 'register_settings' ]);
     }
 
     /**
      * Register the custom setting in WordPress.
      */
-    public function register_settings()
+    public function register_settings(): void
     {
         register_setting(
             'general',
@@ -56,13 +56,13 @@ class Register
      *
      * @param mixed $val
      */
-    public function render_settings( $val )
+    public function render_settings($val): void
     {
-        $checked = checked( get_option( $this->setting_name ), 1, false );
+        $checked = checked(get_option($this->setting_name), 1, false);
         ?>
-		<input type="checkbox" id="<?php echo esc_attr( $this->setting_name ); ?>" name="<?php echo esc_attr( $this->setting_name ); ?>" value="1" <?php echo $checked; ?> />
-		<span class="description"><?php echo esc_html( $val['description'] ); ?></span>
-		<p class="description"><?php echo esc_html( 'By checking this box, you ensure that users will need to provide authentication credentials to access the environment. By default, this feature is activated for both development (dev) and debug environments. You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant' ); ?></span>
+		<input type="checkbox" id="<?php echo esc_attr($this->setting_name); ?>" name="<?php echo esc_attr($this->setting_name); ?>" value="1" <?php echo $checked; ?> />
+		<span class="description"><?php echo esc_html($val['description']); ?></span>
+		<p class="description"><?php echo esc_html('By checking this box, you ensure that users will need to provide authentication credentials to access the environment. By default, this feature is activated for both development (dev) and debug environments. You need to set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD constant'); ?></span>
 		<?php
     }
 }

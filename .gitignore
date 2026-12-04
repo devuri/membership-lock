@@ -1,3 +1,18 @@
+composer.phar
+composer.lock
+.phpunit.cache
+.phpunit.result.cache
+/vendor
+/coverage-report
+/tmp
 /.github
 /.idea
-membership-lock.zip
+/.phpdoc/cache
+
+## PLUGIN FILES
+build/
+build/svn/
+build/trunk/
+build/{{plugin-slug}}
+trunk/
+*.zip
