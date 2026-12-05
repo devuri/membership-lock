@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.1.0](https://github.com/devuri/wp-membership-lock/compare/3.0.5...3.1.0) (2026-12-05)
+
+
+### Features
+
+* Release 3.0.6: Stabilize access control and plugin lifecycle ([be11e70](https://github.com/devuri/wp-membership-lock/commit/be11e706323bb5eff0b49be08c18c140f4cbd002))
+
+
+### Miscellaneous Chores
+
+* codefix ([e9b0754](https://github.com/devuri/wp-membership-lock/commit/e9b0754e5f91990c0325e39e2e1f19528106bfb3))
+* version bump 3.1.0 ([fe7494e](https://github.com/devuri/wp-membership-lock/commit/fe7494ef69dc875fbf965ea2c5fa7e78f8f668f6))
+* version bump 3.1.0 ([50ec628](https://github.com/devuri/wp-membership-lock/commit/50ec6281fdf457b6d283450f209069ba30000bd3))
+
 ## [3.0.5](https://github.com/devuri/wp-membership-lock/compare/3.0.4...3.0.5) (2026-12-04)
 
 
