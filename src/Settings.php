@@ -59,11 +59,24 @@ final class Settings
         }
 
         $value = wp_unslash($raw);
-        if ( ! \in_array($value, ['0', '1'], true) || sanitize_text_field($value) !== $value) {
+        if (sanitize_text_field($value) !== $value) {
             return null;
         }
 
-        return (int) $value;
+        return self::binary_value($value);
+    }
+
+    /**
+     * General Settings sends null for an unchecked checkbox. Invalid values
+     * must not change the existing protection state.
+     */
+    public static function sanitize_basic_auth(mixed $value): mixed
+    {
+        if (null === $value) {
+            return 0;
+        }
+
+        return self::binary_value($value) ?? self::read(self::BASIC_AUTH, 0);
     }
 
     /**
@@ -82,5 +95,13 @@ final class Settings
         delete_option(self::LOCKDOWN);
         delete_option(self::BASIC_AUTH);
         delete_option(self::REST_API);
+    }
+
+    /**
+     * Accept only explicit binary values, including integers from the Settings API.
+     */
+    private static function binary_value(mixed $value): ?int
+    {
+        return \in_array($value, [0, 1, '0', '1'], true) ? (int) $value : null;
     }
 }
