@@ -1,4 +1,4 @@
-> **Note:** This repository contains the development version of Membership Lock. For use on a live website, download the latest stable release from [WordPress.org](https://wordpress.org/plugins/membership-lock/).
+> **Note:** This repository contains the development version of Membership Lock. For use on a live website, download the latest stable release from [Membership Lock](https://wordpress.org/plugins/membership-lock/).
 
 # Membership Lock
 
