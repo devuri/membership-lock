@@ -43,7 +43,8 @@ class Register
             'general',
             $this->setting_name,
             [
-                'sanitize_callback' => 'absint',
+                'sanitize_callback' => Settings::BASIC_AUTH === $this->setting_name
+                    ? [Settings::class, 'sanitize_basic_auth'] : 'absint',
                 'show_in_rest'      => true,
                 'default'           => 0,
                 'type'              => 'integer',
@@ -72,8 +73,10 @@ class Register
      */
     public function render_settings($val): void
     {
+        $value = Settings::BASIC_AUTH === $this->setting_name
+            ? Settings::enabled($this->setting_name) : Settings::read($this->setting_name);
         ?>
-		<input type="checkbox" id="<?php echo esc_attr($this->setting_name); ?>" name="<?php echo esc_attr($this->setting_name); ?>" value="1" <?php checked(Settings::read($this->setting_name), 1); ?> />
+		<input type="checkbox" id="<?php echo esc_attr($this->setting_name); ?>" name="<?php echo esc_attr($this->setting_name); ?>" value="1" <?php checked($value, 1); ?> />
 		<span class="description"><?php echo esc_html($val['description']); ?></span>
 		<p class="description"><?php echo esc_html__('Ask visitors for a separate username and password. Set these in wp-config.php.', 'membership-lock'); ?></p>
 		<?php

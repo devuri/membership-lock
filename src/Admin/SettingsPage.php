@@ -176,8 +176,8 @@ final class SettingsPage
                 $updates[$key] = $value;
             }
         }
-        // Retain the old form's both-constants-absent restriction until D7 is resolved.
-        if (isset($updates[Settings::BASIC_AUTH]) && ! BasicAuth::has_any_credential_constant()) {
+        // A missing configuration may prevent enabling, but never disabling.
+        if (1 === ($updates[Settings::BASIC_AUTH] ?? 0) && ! BasicAuth::has_any_credential_constant()) {
             $this->redirect(self::RESULT_CREDENTIALS);
         }
         $failed = false;

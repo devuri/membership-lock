@@ -118,13 +118,13 @@ class BasicAuth
         if (self::CREDENTIALS_MISSING !== $credential_state) {
             header('Cache-Control: no-cache, must-revalidate, max-age=0');
 
-            // Credentials are opaque: text sanitization would change valid passwords.
+            // Undo WordPress request slashing only; text sanitization changes credentials.
             $user = $_SERVER['PHP_AUTH_USER'] ?? null;
             $password = $_SERVER['PHP_AUTH_PW'] ?? null;
             $authenticated = self::CREDENTIALS_CONFIGURED === $credential_state
                 && \is_string($user) && \is_string($password)
-                && hash_equals((string) $this->username, $user)
-                && hash_equals((string) $this->user_password, $password);
+                && hash_equals((string) $this->username, wp_unslash($user))
+                && hash_equals((string) $this->user_password, wp_unslash($password));
 
             if ( ! $authenticated) {
                 // HTTP quoted-string syntax is different from HTML escaping.
@@ -242,8 +242,8 @@ class BasicAuth
      */
     private static function credential_state(mixed $user, mixed $password): string
     {
-        // Preserve the historical bypass when either credential is falsey.
-        if ( ! $user || ! $password) {
+        // Preserve the missing-credential bypass, but "0" is a valid string.
+        if (( ! $user && '0' !== $user) || ( ! $password && '0' !== $password)) {
             return self::CREDENTIALS_MISSING;
         }
 

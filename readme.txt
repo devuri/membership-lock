@@ -4,7 +4,7 @@ Donate link: https://wpbrisko.com/wordpress-plugins/
 Tags: privacy, members-only, membership, memberships,lock,Restrict access
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 3.0.5
+Stable tag: 3.0.6
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -76,6 +76,12 @@ Yes. You can enable Basic Authentication to add a separate username and password
 Yes. Membership Lock includes a setting to allow REST API requests during membership lockdown.
 
 == Changelog ==
+
+= 3.0.6 =
+* Improved REST API access handling for both plain and pretty permalinks.
+* Preserved saved protection settings when reactivating the plugin.
+* Improved Basic Authentication credential and settings handling.
+* Limited uninstall cleanup to Membership Lock settings.
 
 = 3.0.5 =
 * Improved plugin performance and maintainability by removing unused code and simplifying plugin loading.

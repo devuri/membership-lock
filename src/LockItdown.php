@@ -54,15 +54,14 @@ final class LockItdown
     }
 
     /**
-     * Apply the existing activation defaults independently of runtime startup.
+     * Initialize missing activation defaults without replacing saved settings.
      *
      * @return void
      */
     public static function activate(): void
     {
-        // Preserve the existing activation behavior until D4 is explicitly resolved.
-        Settings::write(Settings::LOCKDOWN, 0);
-        Settings::write(Settings::BASIC_AUTH, 0);
+        add_option(Settings::LOCKDOWN, 0);
+        add_option(Settings::BASIC_AUTH, 0);
     }
 
     /**
@@ -78,7 +77,7 @@ final class LockItdown
     }
 
     /**
-     * Checks if the current request is a WP REST API request.
+     * Recognize a REST request or an early candidate before WordPress routes it.
      *
      * @return bool
      *
@@ -90,37 +89,41 @@ final class LockItdown
             return true;
         }
 
-        $prefix = rest_get_url_prefix();
-        if (isset($_GET['rest_route'])) {
-            if ( ! \is_string($_GET['rest_route'])) {
-                return false;
-            }
-            $route = wp_unslash($_GET['rest_route']);
-            // Reject malformed input rather than turning it into an exemption.
-            $clean_route = sanitize_text_field($route);
-            if ($clean_route !== $route) {
-                return false;
-            }
-            if (0 === strpos(trim($clean_route, '\\/'), $prefix)
-                && 0 === strpos(trim($_GET['rest_route'], '\\/'), $prefix)) {
-                return true;
-            }
+        // Only the front controller dispatches public REST requests.
+        global $pagenow, $wp_rewrite;
+        if ('index.php' !== $pagenow || is_admin()) {
+            return false;
         }
 
-        global $wp_rewrite;
+        $uri = $_SERVER['REQUEST_URI'] ?? null;
+        $path = \is_string($uri) ? wp_parse_url(wp_unslash($uri), PHP_URL_PATH) : null;
+        if ( ! \is_string($path) || '' === $path) {
+            return false;
+        }
+
+        // WordPress supports the query-string route in either permalink mode.
+        if (isset($_GET['rest_route'])) {
+            $raw = $_GET['rest_route'];
+            if ( ! \is_string($raw) || ! str_starts_with($raw, '/')) {
+                return false;
+            }
+            $route = wp_unslash($raw);
+            return sanitize_text_field($route) === $route;
+        }
+
         if (null === $wp_rewrite) {
             $wp_rewrite = new WP_Rewrite();
         }
-        if (isset($_SERVER['REQUEST_URI']) && ! \is_string($_SERVER['REQUEST_URI'])) {
+        $rest_url = wp_parse_url(rest_url());
+        // In plain permalink mode the URL path is the site's home, not a REST prefix.
+        parse_str($rest_url['query'] ?? '', $query);
+        if (isset($query['rest_route'])) {
             return false;
         }
-        $rest_url = wp_parse_url(trailingslashit(rest_url()));
-        $current_url = wp_parse_url(add_query_arg([]));
-        $rest_path = $rest_url['path'] ?? null;
-        $current_path = $current_url['path'] ?? null;
 
-        return \is_string($rest_path) && '' !== $rest_path
-            && \is_string($current_path) && 0 === strpos($current_path, $rest_path);
+        $rest_path = rtrim($rest_url['path'] ?? '', '/');
+        return '' !== $rest_path
+            && ($path === $rest_path || str_starts_with($path, $rest_path . '/'));
     }
 
     /**
@@ -160,7 +163,10 @@ final class LockItdown
             return;
         }
 
-        if ($this->disable_rest_api() && $this->is_rest()) {
+        if ( ! doing_action('wp') && $this->disable_rest_api() && $this->is_rest()) {
+            // Genuine REST dispatch ends before wp. Recheck any candidate that
+            // instead proceeds to normal WordPress content rendering.
+            add_action('wp', [$this, 'membershiplock'], 0, 0);
             return;
         }
 
