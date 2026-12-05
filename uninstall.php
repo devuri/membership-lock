@@ -20,4 +20,3 @@ if ( ! \defined('WP_UNINSTALL_PLUGIN')) {
 // Load only the option owner; uninstall must not boot the plugin.
 require_once __DIR__ . '/src/Settings.php';
 \MembershipLock\Settings::delete_all();
-

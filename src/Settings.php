@@ -67,14 +67,6 @@ final class Settings
     }
 
     /**
-     * Accept only explicit binary values, including integers from the Settings API.
-     */
-    private static function binary_value(mixed $value): ?int
-    {
-        return \in_array($value, [0, 1, '0', '1'], true) ? (int) $value : null;
-    }
-
-    /**
      * General Settings sends null for an unchecked checkbox. Invalid values
      * must not change the existing protection state.
      */
@@ -103,5 +95,13 @@ final class Settings
         delete_option(self::LOCKDOWN);
         delete_option(self::BASIC_AUTH);
         delete_option(self::REST_API);
+    }
+
+    /**
+     * Accept only explicit binary values, including integers from the Settings API.
+     */
+    private static function binary_value(mixed $value): ?int
+    {
+        return \in_array($value, [0, 1, '0', '1'], true) ? (int) $value : null;
     }
 }

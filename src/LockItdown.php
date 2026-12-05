@@ -108,6 +108,7 @@ final class LockItdown
                 return false;
             }
             $route = wp_unslash($raw);
+
             return sanitize_text_field($route) === $route;
         }
 
@@ -122,6 +123,7 @@ final class LockItdown
         }
 
         $rest_path = rtrim($rest_url['path'] ?? '', '/');
+
         return '' !== $rest_path
             && ($path === $rest_path || str_starts_with($path, $rest_path . '/'));
     }
@@ -167,6 +169,7 @@ final class LockItdown
             // Genuine REST dispatch ends before wp. Recheck any candidate that
             // instead proceeds to normal WordPress content rendering.
             add_action('wp', [$this, 'membershiplock'], 0, 0);
+
             return;
         }
 
